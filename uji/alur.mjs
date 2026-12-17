@@ -1,0 +1,77 @@
+// Uji alur utama ketiga peran. Butuh Google Chrome; lokasi lain diatur lewat CHROME_PATH.
+import assert from 'node:assert/strict';
+import ExcelJS from 'exceljs';
+import { chromium } from 'playwright-core';
+const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] } : { channel: 'chrome' });
+const h = await (await b.newContext({ acceptDownloads: true, viewport: { width: 1440, height: 900 } })).newPage(), galat = [], HASIL = process.env.HASIL;
+h.on('pageerror', e => galat.push(String(e.stack))); h.on('console', m => m.type() === 'error' && !/ERR_/.test(m.text()) && galat.push(m.text()));
+const tahap = t => h.waitForSelector(`body[data-tahap=${t}]`), ke = l => h.click(`#rel [data-l=${l}]`), tutup = () => h.waitForSelector('#dForm', { state: 'hidden' });
+const form = async (isi, n = '#bForm') => { for (const [k, v] of Object.entries(isi)) { const e = h.locator(`#frForm [name=${k}]`); (await e.evaluate(x => x.tagName)) === 'SELECT' ? await e.selectOption(v) : await e.fill(v); } await h.click(n); };
+const masuk = async (u, s) => { await h.fill('#frMasuk [name=pengguna]', u); await h.fill('#frMasuk [name=sandi]', s); await h.click('#frMasuk .utama'); };
+const keluar = async () => { await h.click('#bAkun'); await h.click('#mKeluar'); await tahap('masuk'); };
+const unduh = async (klik, akhiran) => { const [d] = await Promise.all([h.waitForEvent('download'), klik()]); assert.ok(d.suggestedFilename().endsWith(akhiran), d.suggestedFilename()); const p = (HASIL || '/tmp') + '/' + d.suggestedFilename(); await d.saveAs(p); return p; };
+try {
+  await h.goto(process.env.ALAMAT || new URL('../dist/aplikasi-rapor-sma.html', import.meta.url).href); await tahap('masuk');
+  // Admin pertama
+  for (const [k, v] of Object.entries({ sekolah: 'SMA Uji <b>', nama: 'Admin Uji', pengguna: 'admin', sandi: 'sandi-admin-1', ulang: 'sandi-admin-1' })) await h.fill(`#frSiap [name=${k}]`, v);
+  await h.click('#frSiap .utama'); await h.waitForSelector('#p-kode:not([hidden])'); const kode = await h.innerText('#kodeP'); await h.check('#sudahCatat'); await h.click('#bKode'); await tahap('app');
+  // Guru dan sandi awal
+  await ke('guru'); await h.click('[data-a=tambahGuru]'); await h.fill('#frForm textarea', "Budi Wali, S.Pd.\t19800101\nCici Mapel, S.Si."); await h.click('#bForm'); await h.waitForSelector('#salinSandi');
+  const sandi = await h.$$eval('#frForm code', a => a.map(x => x.textContent)); assert.equal(sandi.length, 4); assert.equal(sandi[0], 'budi.wali'); await h.click('#bForm'); await tutup();
+  // Kelas, pengajar, murid
+  await ke('kelas'); await h.click('.alatBaris [data-a=formKelas]'); await form({ nama: 'X-1', waliId: { label: 'Budi Wali, S.Pd.' }, t1: '2026-12-18' }); await tutup();
+  await ke('mapel'); await h.locator('#layar tr', { has: h.locator('input[value=Matematika]') }).locator('[data-c=guruMapel]').selectOption({ label: 'Cici Mapel, S.Si.' });
+  await ke('murid'); await h.click('[data-a=tempelMurid]'); await form({ isi: "Nama\tNIS\tNISN\nAni Satu\t101\t0000000101\tP\tIslam\nBeni Dua\t102\t0000000102\tL\tHindu" }); await tutup(); assert.equal(await h.locator('#layar tbody tr').count(), 2);
+  const fm = await unduh(() => h.click('[data-a=formatMurid]'), '.xlsx'); await h.setInputFiles('[data-c=imporMurid]', fm); await h.waitForSelector('#dForm[open]'); assert.match(await h.innerText('#jForm'), /0 murid baru, 2 diperbarui/); await h.click('#bForm'); await tutup();
+  await h.waitForFunction(() => /Tersimpan/.test(document.querySelector('#status').textContent)); await keluar();
+  // Guru mapel: wajib ganti sandi, hanya melihat mapelnya
+  await masuk('cici.mapel', 'salah-besar'); await h.waitForSelector('#frMasuk .salah:not([hidden])'); await masuk(sandi[2], sandi[3]); await h.waitForSelector('#p-ganti:not([hidden])');
+  await h.fill('#frGanti [name=sandi]', 'sandi-cici-1'); await h.fill('#frGanti [name=ulang]', 'sandi-cici-1'); await h.click('#frGanti .utama'); await tahap('app');
+  assert.deepEqual(await h.$$eval('#rel button', a => a.map(x => x.dataset.l)), ['dasbor', 'tp', 'nilai']); await ke('nilai'); assert.equal(await h.locator('#pAjar option').count(), 1);
+  const sel = (r, k) => h.locator(`#grid [data-r="${r}"][data-k="${k}"]`); await sel(0, 0).fill('90'); await sel(0, 1).fill('70'); await sel(0, 2).fill('80'); await sel(0, 3).fill('100');
+  assert.equal(await sel(0, 4).inputValue(), '88'); const desk = await h.locator('#grid .desk').first().innerText(); assert.match(desk, /dengan baik dalam hal menggunakan sifat-sifat eksponen.*Perlu peningkatan dalam hal menyelesaikan masalah barisan/); await sel(1, 4).fill('55');
+  const fn = await unduh(() => h.click('[data-a=formatNilai]'), '.xlsx'); await h.setInputFiles('[data-c=imporNilai]', fn); await h.waitForSelector('#dForm[open]'); assert.match(await h.innerText('#jForm'), /5 nilai diimpor/); await h.click('#bForm'); await tutup();
+  await h.click('[data-a=kirimNilai]'); await h.waitForSelector('[data-a=tarikNilai]'); assert.ok(await sel(0, 0).evaluate(e => e.readOnly)); await ke('tp'); assert.equal(await h.locator('[data-a=tambahTp]').count(), 0); await keluar();
+  // Wali kelas: nilai terkirim terkunci, melengkapi, mengajukan
+  await masuk(sandi[0], sandi[1]); await h.waitForSelector('#p-ganti:not([hidden])'); await h.fill('#frGanti [name=sandi]', 'sandi-budi-1'); await h.fill('#frGanti [name=ulang]', 'sandi-budi-1'); await h.click('#frGanti .utama'); await tahap('app');
+  await ke('rapor'); const mat = h.locator('#form .mp', { hasText: 'Matematika' }); assert.ok(await mat.locator('.n').evaluate(e => e.readOnly)); assert.equal(await mat.locator('.n').inputValue(), '88');
+  await h.locator('#form .mp .n').first().fill('95'); assert.match(await h.locator('#form .mp textarea').first().inputValue(), /sangat baik/); await h.fill('#ab_s', '2'); await h.click('[data-aksi=saran]'); assert.match(await h.inputValue('#cat'), /Ananda Ani/); await h.locator('[data-dim=baik]').first().check();
+  await ke('cetak'); for (const [d, c, f] of [['rapor', 'kelas', 'pdf'], ['rapor', 'kelas', 'xlsx'], ['pelengkap', 'kelas', 'pdf'], ['leger', null, 'pdf'], ['leger', null, 'xlsx'], ['rapor', 'kosong', 'pdf']]) { await h.check(`#frCetak [name=dok][value=${d}]`); if (c) await h.check(`#frCetak [name=cakup][value=${c}]`); if (d !== 'pelengkap') await h.selectOption('#frCetak [name=format]', f); await unduh(() => h.click('[data-a=unduhCetak]'), '.' + f); await h.waitForFunction(() => !document.querySelector('[data-a=unduhCetak]').disabled); }
+  await ke('status'); await h.click('[data-a=ajukan]'); await h.click('#bForm'); await tutup(); await ke('rapor'); assert.ok(await h.isDisabled('#cat')); await h.waitForFunction(() => /Tersimpan/.test(document.querySelector('#status').textContent)); await keluar();
+  // Admin: kembalikan, kunci, nonaktifkan akun
+  await masuk('admin', 'sandi-admin-1'); await tahap('app'); await ke('status'); await h.click('[data-a=kembalikan]'); await form({ alasan: 'Lengkapi nilai' }); await tutup(); assert.equal(await h.locator('[data-a=kunci]').count(), 0); assert.match(await h.innerText('#layar .info.awas'), /Lengkapi nilai/);
+  await ke('guru'); await h.locator('#layar tr', { hasText: 'Cici' }).locator('button').click(); await h.uncheck('#frForm [name=aktif]'); await h.click('#bForm'); await tutup(); await h.waitForFunction(() => /Tersimpan|Semua/.test(document.querySelector('#status').textContent)); await keluar();
+  await masuk('cici.mapel', 'sandi-cici-1'); await h.waitForFunction(() => /dinonaktifkan/.test(document.querySelector('#frMasuk .salah').textContent));
+  // Isi penyimpanan tidak boleh terbaca, lalu pemulihan admin
+  const isi = await h.evaluate(() => new Promise(r => { const q = indexedDB.open('raporsma'); q.onsuccess = () => { const a = q.result.transaction('dok').objectStore('dok').getAll(); a.onsuccess = () => r(JSON.stringify(a.result)); }; })); for (const x of ['Ani Satu', 'Budi Wali', 'sandi-', kode, 'SMA Uji']) assert.ok(!isi.includes(x), 'terbaca: ' + x);
+  await h.click('[data-p=lupa]'); await h.fill('#frLupa [name=pengguna]', 'admin'); await h.fill('#frLupa [name=kode]', kode.toLowerCase()); await h.fill('#frLupa [name=sandi]', 'sandi-admin-2'); await h.click('#frLupa .utama'); await h.waitForSelector('#p-kode:not([hidden])'); await h.check('#sudahCatat'); await h.click('#bKode'); await tahap('app');
+  // Format Kurikulum 2013: impor Excel rapor lama (data rekaan), predikat, deskripsi, dan cetak
+  const wb = new ExcelJS.Workbook(), lb = (n, isi) => { const w = wb.addWorksheet(n); for (const [a, v] of Object.entries(isi)) w.getCell(a).value = v; return w; };
+  lb('data siswa ', { A5: 1, B5: 'Dodi Lama', C5: '9001', D5: '0000009001', E5: 'Kota Contoh', F5: '05 Maret 2007', G5: 'Laki-Laki', H5: 'Islam', A6: 2, B6: 'Euis Lama', C6: '9002', D6: '0000009002', G6: 'Perempuan' });
+  lb('SIKAP', { A5: 1, B5: '0000009001', C5: 'Dodi Lama', D5: 'A', F5: 'B', A6: 2, B6: '0000009002', C6: 'Euis Lama', D6: 'C', F6: 'D' });
+  lb('RAPORT SIKAP ', { H2: 'XI - IPS', H3: '2/Genap', H4: '2023/2024', F22: 'Kota Contoh, 20 Juni 2024', F28: 'Wali Tidak Dikenal' });
+  lb('PAI', { A6: 2, B6: '0000009001', C6: 'Dodi Lama', D6: 86.5, G6: 90, A7: 1, B7: '0000009002', C7: 'Euis Lama', D7: 74, G7: 85 }); // nomor urut sengaja tertukar
+  lb('EKSDH', { D3: 'Pramuka', J3: 'Muhadoroh', A6: 1, B6: '0000009001', C6: 'Dodi Lama', D6: 'A', J6: 'B', N6: 2, O6: '-', P6: '-', Q6: 'Pertahankan.' });
+  const lama = (HASIL || '/tmp') + '/uji-rapor-lama.xlsx'; await wb.xlsx.writeFile(lama);
+  await ke('kelas'); await h.setInputFiles('[data-c=imporLama]', lama); await h.waitForSelector('#dForm[open]'); assert.match(await h.innerText('#frForm'), /2 murid[^]*XI - IPS[^]*2023\/2024[^]*belum terdaftar/); await h.click('#bForm'); await tutup();
+  await ke('kelas'); await h.locator('#layar .kartu', { hasText: 'XI - IPS' }).locator('[data-a=formKelas]').click(); await form({ waliId: { label: 'Admin Uji' } }); await tutup(); await h.click('#bAkun'); await h.click('#mPindah'); await ke('rapor');
+  const agama = h.locator('#form .m13').first(), pred = a => agama.locator(`[data-pd=${a}]`).innerText(), nil = a => agama.locator(`.n[data-as=${a}]`);
+  assert.equal(await nil('nilai').inputValue(), '86,5'); assert.equal(await pred('nilai'), 'B+'); assert.equal(await pred('ket'), 'A'); assert.match(await agama.locator('textarea').first().inputValue(), /^Baik\. Dapat mengingat/);
+  for (const [n, p] of [['90', 'A'], ['89,9', 'B+'], ['86', 'B+'], ['85,9', 'B'], ['80', 'B'], ['79,9', 'C'], ['75', 'C'], ['74,9', 'D']]) { await nil('nilai').fill(n); assert.equal(await pred('nilai'), p, n); }
+  assert.equal(await h.inputValue('[data-sk=sp]'), 'A'); assert.match(await h.inputValue('[data-skt=so]'), /^Selalu bersyukur/); assert.match(await h.locator('#eks textarea').first().inputValue(), /kepramukaan/); assert.equal(await h.inputValue('#cat'), 'Pertahankan.'); assert.equal(await h.inputValue('#ab_s'), '2');
+  await h.click('#daftar button >> nth=1'); assert.equal(await nil('nilai').inputValue(), '74'); assert.equal(await pred('nilai'), 'D');
+  await ke('nilai'); await h.locator('#grid .n').first().fill('88,5'); assert.equal(await h.locator('#grid [data-pd=nilai]').first().innerText(), 'B+');
+  await ke('cetak'); for (const f of ['pdf', 'xlsx']) { await h.selectOption('#frCetak [name=format]', f); await unduh(() => h.click('[data-a=unduhCetak]'), '.' + f); await h.waitForFunction(() => !document.querySelector('[data-a=unduhCetak]').disabled); }
+  await h.waitForFunction(() => /Tersimpan/.test(document.querySelector('#status').textContent)); await h.reload(); await tahap('app');
+  // Data contoh: tahun lalu memakai kepala sekolah lama, tahun ini yang baru, lalu diganti lagi lewat Data sekolah
+  const c = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); c.on('pageerror', e => galat.push(String(e.stack)));
+  await c.goto(h.url()); await c.click('[data-a=coba][data-p=wali]:visible'); await c.waitForSelector('body[data-tahap=app]'); await c.click('#rel [data-l=rapor]');
+  const kepala = async (th, ya, bukan) => { await c.selectOption('#pTahun', th); await c.click('#rel [data-l=rapor]'); await c.waitForFunction(r => new RegExp(r).test(document.querySelector('#kertas .ttd')?.innerText || ''), ya.source, { timeout: 3000 }).catch(() => {}); const x = await c.locator('#kertas .ttd').innerText(); assert.match(x, ya, th); assert.doesNotMatch(x, bukan, th); };
+  const halaman = async (p, l) => { await c.selectOption('#pPeran', p); await c.click(`#rel [data-l=${l}]`); };
+  await halaman('admin', 'sekolah'); const [baru, dulu] = (await c.locator('.pimpin [name=nama]').evaluateAll(x => x.map(e => e.value))).map(x => new RegExp(x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))), TH = await c.$$eval('#pTahun option', x => x.map(o => o.value).sort().reverse());
+  await halaman('wali', 'rapor'); await kepala(TH[0], baru, dulu); await kepala(TH[1], dulu, baru);
+  await halaman('admin', 'sekolah'); await c.locator('.pimpin select').first().selectOption(`${TH[1]}-1`); await halaman('wali', 'rapor'); await kepala(TH[1], baru, dulu);
+  await halaman('admin', 'sekolah'); await c.click('[data-a=pimpinanTambah]'); await c.fill('#frForm [name=nama]', 'Kepala Uji'); await c.selectOption('#frForm [name=mulai]', `${TH[1]}-1`); await c.click('#bForm'); assert.match(await c.innerText('#frForm'), /Sudah ada kepala sekolah lain/);
+  await c.selectOption('#frForm [name=mulai]', `${TH[0]}-1`); await c.click('#bForm'); await c.waitForSelector('#dForm', { state: 'hidden' }); assert.equal(await c.locator('.pimpin').count(), 3); await halaman('wali', 'rapor'); await kepala(TH[0], /Kepala Uji/, baru); await kepala(TH[1], baru, /Kepala Uji/);
+  assert.deepEqual(galat, []); console.log('Semua alur lolos.');
+} catch (e) { await h.screenshot({ path: '/tmp/gagal.png' }); console.log(galat); throw e; } finally { await b.close(); }

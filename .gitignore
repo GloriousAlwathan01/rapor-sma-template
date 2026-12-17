@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+
+# Data murid asli tidak boleh masuk repo
+data-asli/
+Cadangan rapor*.json
+*.xlsx
+*.xls
+*.pdf
+*.sql
+*.dump
