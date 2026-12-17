@@ -30,6 +30,7 @@ Semua nama di data contoh adalah rekaan.
 - Kurikulum Merdeka atau Kurtilas, dipilih untuk satu sekolah atau per kelas, dengan aturan nilai dan cara mengisi sendiri-sendiri
 - Warna admin, wali kelas, guru mapel, dan halaman masuk bisa disesuaikan dengan logo sekolah
 - Foto sekolah di halaman masuk
+- Setiap jenis nilai (harian, PTS, PAS, kehadiran, ujian sekolah) bisa dipilih memengaruhi nilai rapor atau hanya dicatat
 
 ## Batasannya
 
@@ -72,6 +73,7 @@ Hasilnya ada di `dist/aplikasi-rapor-sma.html`.
 | `src/dasbor.js` | Dashboard |
 | `src/kelola.js` | Menu admin |
 | `src/impor.js` | Impor murid dan guru satu sekolah |
+| `src/hitung.js` | Jenis nilai yang dihitung, bobot, dan ujian sekolah |
 | `src/kurikulum.js` | Pilihan kurikulum dan penggantiannya |
 | `src/tampilan.js` | Warna tiap peran dan halaman masuk |
 | `src/mengajar.js` | Nilai mapel, status, dan leger |

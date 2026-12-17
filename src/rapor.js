@@ -71,7 +71,7 @@ $('#form').addEventListener('input', e => { const t = e.target, d = M() && D(), 
   else if (t.closest('.pr')) { const w = t.closest('.pr'), x = d.prestasi[w.dataset.pr]; x[t===w.querySelector('input')?'nama':'ket'] = t.value; }
   else if (mp && t.classList.contains('n')) { setNilai(M(), mp.dataset.mp, angka(t,100)); segarkan(mp); }
   else if (mp && t.tagName==='TEXTAREA') { d.desk[mp.dataset.mp] = t.value; mp.querySelector('.oto').hidden = false; ukur(); }
-  else if (t.dataset.absen) d.absen[t.dataset.absen] = angka(t,200);
+  else if (t.dataset.absen) { d.absen[t.dataset.absen] = angka(t,200); if (aturH().hadir.p && hitungUlang(M(),K(),ui.sem)) $$('#form .mp').forEach(e=>segarkan(e)); }
   else if (t.id==='cat') { d.catatan = t.value; ukur(); } else if (t.id==='kTeks') { d.koku.teks = t.value; $('#kOto').hidden = false; ukur(); }
   else if (t.id==='kTema') { d.koku.tema = t.value.trim(); if (d.koku.teks==null) $('#kTeks').value = teksKoku(K(),M(),ui.sem); }
   else if (t.closest('.ek') && !t.closest('.pr') && t.tagName!=='SELECT') { const w = t.closest('.ek'), x = d.ekskul[w.dataset.e]; if (t.tagName==='INPUT') { x.nama = t.value; w.querySelector('textarea').value = ketEkskul(x)||''; } else x.ket = t.value; ukur(); }

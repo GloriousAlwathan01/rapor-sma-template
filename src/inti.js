@@ -7,13 +7,13 @@ const tahunIni = () => { const d = new Date(), y = d.getFullYear(); return d.get
 const semIni = () => new Date().getMonth() >= 6 ? 1 : 2;
 
 /* Kurtilas: KKM, batas predikat B, B+, dan A, bobot nilai harian dan PTS (sisanya PAS), dan cara mengisi */
-const KUR13 = {kkm:75,b:80,bp:86,a:90,ph:50,pts:25,cara:'rinci'};
-const SEKOLAH0 = {nama:'',npsn:'',alamat:'',desa:'',kec:'',kota:'',prov:'',pos:'',telp:'',web:'',email:'',kementerian:'Kementerian Pendidikan Dasar dan Menengah',bplus:86,logo:LOGO,kktp:75,baik:80,sb:90,intensif:60,bobotSas:40,waliIsi:true,kurikulum:'merdeka',kur13:null,kertas:'a4',ekskul:[...EKSKUL0],...SEKOLAH_INI};
+const KUR13 = {kkm:75,b:80,bp:86,a:90,cara:'rinci'};
+const SEKOLAH0 = {nama:'',npsn:'',alamat:'',desa:'',kec:'',kota:'',prov:'',pos:'',telp:'',web:'',email:'',kementerian:'Kementerian Pendidikan Dasar dan Menengah',bplus:86,logo:LOGO,kktp:75,baik:80,sb:90,intensif:60,hitung:null,waliIsi:true,kurikulum:'merdeka',kur13:null,kertas:'a4',ekskul:[...EKSKUL0],...SEKOLAH_INI};
 /* Kepala sekolah menurut masa jabatan. Yang dipakai adalah yang menjabat pada tanggal rapor. Tanggal yang kosong atau lewat dari semesternya dianggap akhir semester, jadi rapor lama yang telat dicetak tetap memakai nama lama. */
 const tglRapor = (k, s) => { const y = +k.tahun.slice(0,4), akhir = s==1 ? `${y}-12-31` : `${y+1}-07-31`, t = k.tanggal[s]; return t && t<akhir ? t : akhir; };
 const kepsekUntuk = (k, s) => { const l = [...S.sekolah.pimpinan].sort((a,b)=>a.mulai<b.mulai?1:-1), p = l.find(x=>x.mulai<=tglRapor(k,s)) || l[l.length-1] || {}; return {kepsek:p.nama||'', nipKepsek:p.nip||''}; };
 /* data lama hanya punya satu kepala sekolah */
-function rapiSekolah(o = {}){ const {kepsek, nipKepsek, ...a} = {...SEKOLAH0,...o}; /* aturan Kurtilas terpisah; data lama memakai batas bersama */ a.kur13 = {...KUR13,...(a.kur13||(o.kktp?{kkm:o.kktp,b:o.baik,bp:o.bplus||86,a:o.sb}:{}))}; if (!a.pimpinan) { a.pimpinan = PIMPINAN0(); const n = (kepsek||'').trim(); const p = a.pimpinan.findIndex(x=>n&&x.nama===n); if (p>=0) a.pimpinan[p].nip = nipKepsek||''; else if (n) a.pimpinan = a.nama===SEKOLAH0.nama&&a.pimpinan.length>1 ? [{...a.pimpinan[0],nama:n,nip:nipKepsek||''},...a.pimpinan.slice(1)] : [{nama:n,nip:nipKepsek||'',mulai:''}]; } a.pimpinan = a.pimpinan.map(p=>{ const m = /^(\d{4})\/\d{4}-([12])$/.exec(p.mulai); if (!m) return p; const b = PIMPINAN0().find(x=>x.nama&&x.nama===p.nama); /* isian lama per semester */ return {...p,mulai:b ? b.mulai : m[2]==='1' ? `${m[1]}-07-01` : `${+m[1]+1}-01-01`}; }); return a; }
+function rapiSekolah(o = {}){ const {kepsek, nipKepsek, ...a} = {...SEKOLAH0,...o}; /* aturan Kurtilas terpisah; data lama memakai batas bersama */ a.kur13 = {...KUR13,...(a.kur13||(o.kktp?{kkm:o.kktp,b:o.baik,bp:o.bplus||86,a:o.sb}:{}))}; a.hitung = rapiHitung(a); delete a.bobotSas; delete a.kur13.ph; delete a.kur13.pts; if (!a.pimpinan) { a.pimpinan = PIMPINAN0(); const n = (kepsek||'').trim(); const p = a.pimpinan.findIndex(x=>n&&x.nama===n); if (p>=0) a.pimpinan[p].nip = nipKepsek||''; else if (n) a.pimpinan = a.nama===SEKOLAH0.nama&&a.pimpinan.length>1 ? [{...a.pimpinan[0],nama:n,nip:nipKepsek||''},...a.pimpinan.slice(1)] : [{nama:n,nip:nipKepsek||'',mulai:''}]; } a.pimpinan = a.pimpinan.map(p=>{ const m = /^(\d{4})\/\d{4}-([12])$/.exec(p.mulai); if (!m) return p; const b = PIMPINAN0().find(x=>x.nama&&x.nama===p.nama); /* isian lama per semester */ return {...p,mulai:b ? b.mulai : m[2]==='1' ? `${m[1]}-07-01` : `${+m[1]+1}-01-01`}; }); return a; }
 const KOSONG = () => ({sekolah:rapiSekolah(), guru:{}, kelas:{}, siswa:{}, foto:{}, log:[]});
 let S = KOSONG();
 
@@ -25,7 +25,7 @@ function kelasBaru(o){
 }
 const IDENTITAS = [['nama','Nama lengkap'],['nis','NIS'],['nisn','NISN'],['jk','L/P'],['tempat','Tempat lahir'],['lahir','Tanggal lahir'],['agama','Agama'],['status','Status dalam keluarga'],['anakKe','Anak ke'],['alamat','Alamat'],['telp','Telepon'],['asal','Sekolah asal'],['terimaKelas','Diterima di kelas'],['terimaTgl','Diterima tanggal'],['ayah','Nama ayah'],['ibu','Nama ibu'],['kerjaAyah','Pekerjaan ayah'],['kerjaIbu','Pekerjaan ibu'],['alamatOrtu','Alamat orang tua'],['telpOrtu','Telepon orang tua'],['waliMurid','Nama wali'],['alamatWali','Alamat wali'],['telpWali','Telepon wali'],['kerjaWali','Pekerjaan wali']];
 const siswaBaru = (kelasId, o) => ({id:uid(), kelasId, ...Object.fromEntries(IDENTITAS.map(x=>[x[0],''])), sem:{}, ...o});
-const semKosong = () => ({nilai:{}, ket:{}, sum13:{}, sikap:{sp:'',so:'',spT:null,soT:null}, prestasi:[], sum:{}, tp:{}, desk:{}, koku:{baik:[],perlu:[],tema:'',teks:null}, ekskul:[], absen:{s:'',i:'',a:''}, catatan:'', putusan:''});
+const semKosong = () => ({nilai:{}, ket:{}, sum13:{}, ujian:{}, sikap:{sp:'',so:'',spT:null,soT:null}, prestasi:[], sum:{}, tp:{}, desk:{}, koku:{baik:[],perlu:[],tema:'',teks:null}, ekskul:[], absen:{s:'',i:'',a:''}, catatan:'', putusan:''});
 /* data semester murid; semester 2 memakai mapel pilihan semester 1 sampai diganti */
 function dataSem(m, s){ if (!m.sem[s]) m.sem[s] = semKosong(); const d = m.sem[s], k = semKosong(); for (const x in k) if (d[x] === undefined) d[x] = k[x]; return d; }
 const pilihan = (m, s) => (m.sem[s] && m.sem[s].pilihan) || (s == 2 && m.sem[1] && m.sem[1].pilihan) || [];
@@ -57,8 +57,8 @@ function deskOtomatis(n, tps, st){
 /* Nilai akhir dari sumatif: rata-rata TP digabung sumatif akhir semester sesuai bobot sekolah */
 const angkaAda = v => v !== '' && v != null;
 const sumatif = (d, id) => d.sum[id] || {tp:{}, sas:null};
-const adaSum = (d, id, tps) => { const x = sumatif(d,id); return angkaAda(x.sas) || tps.some(t=>angkaAda(x.tp[t])); };
-function hitungAkhir(d, id, tps){ const x = sumatif(d,id), v = tps.map(t=>x.tp[t]).filter(angkaAda), b = S.sekolah.bobotSas/100; if (!v.length) return angkaAda(x.sas) ? x.sas : null; const r = v.reduce((a,c)=>a+c,0)/v.length; return Math.round(angkaAda(x.sas) ? r*(1-b)+x.sas*b : r); }
+const adaSum = (d, id, tps) => adaPokok(pokokM(d,id,tps));
+const hitungAkhir = (d, id, tps) => gabungNilai(pokokM(d,id,tps),d,id);
 /* TP tertinggi dan terendah diambil dari nilai sumatif; tanpa nilai TP, dipakai tanda yang dipilih guru */
 function stTp(d, id, tps=[]){ const x = sumatif(d,id), v = tps.filter(t=>angkaAda(x.tp[t])); if (v.length < 2) return {k:((d.tp[id]||{}).k)||[], p:((d.tp[id]||{}).p)||[]}; const n = v.map(t=>x.tp[t]), a = Math.max(...n), b = Math.min(...n); return a === b ? {k:v, p:[]} : {k:v.filter(t=>x.tp[t]===a), p:b >= S.sekolah.sb ? [] : v.filter(t=>x.tp[t]===b)}; }
 const deskripsi = (k, m, s, mp) => { const d = dataSem(m,s); return d.desk[mp.id] != null ? d.desk[mp.id] : deskOtomatis(d.nilai[mp.id], tpMapel(mp,m,s), stTp(d,mp.id,tpMapel(mp,m,s))); };

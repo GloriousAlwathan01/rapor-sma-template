@@ -11,11 +11,9 @@ const aturK = k => is13(k) ? {sb:S.sekolah.kur13.a,baik:S.sekolah.kur13.b,kktp:S
 /* Rincian nilai: pengetahuan dari penilaian harian (PH), tengah semester (PTS), dan akhir semester (PAS); keterampilan dari praktik, produk, dan proyek */
 const RINCI13 = {nilai:[['ph1','PH 1','Penilaian harian 1'],['ph2','PH 2','Penilaian harian 2'],['ph3','PH 3','Penilaian harian 3'],['pts','PTS','Penilaian tengah semester'],['pas','PAS','Penilaian akhir semester']],ket:[['prk','Praktik','Nilai praktik'],['prd','Produk','Nilai produk'],['pry','Proyek','Nilai proyek']]};
 const rinci13 = () => S.sekolah.kur13.cara==='rinci';
-const kolom13 = () => Object.keys(ASPEK).flatMap(a=>[...(rinci13()?RINCI13[a].map(([i,l,j])=>({a,i,l,j})):[]),{a,akhir:true,l:ASPEK[a],j:`Nilai akhir ${ASPEK[a].toLowerCase()}`}]);
-const ada13 = (d, id, a) => rinci13() && RINCI13[a].some(([i])=>angkaAda((d.sum13[id]||{})[i]));
-function akhir13(d, id, a){ const x = d.sum13[id]||{}, w = S.sekolah.kur13, r = l => { const v = l.map(i=>x[i]).filter(angkaAda); return v.length ? v.reduce((p,c)=>p+c,0)/v.length : null; };
-  if (a==='ket') { const v = r(['prk','prd','pry']); return v==null ? null : Math.round(v); }
-  const b = [[r(['ph1','ph2','ph3']),w.ph],[r(['pts']),w.pts],[r(['pas']),100-w.ph-w.pts]].filter(y=>y[0]!=null), j = b.reduce((p,c)=>p+c[1],0); return !b.length ? null : Math.round(j ? b.reduce((p,c)=>p+c[0]*c[1],0)/j : b.reduce((p,c)=>p+c[0],0)/b.length); }
+const kolom13 = () => Object.keys(ASPEK).flatMap(a=>[...(rinci13()?RINCI13[a].map(([i,l,j])=>({a,i,l,j,p:a==='ket'||aturH().k13[i.replace(/\d/,'')].p})):[]),...(rinci13()&&a==='nilai'?ujianGuru().map(u=>({a,u,l:u.nama,j:u.nama,p:u.p})):[]),{a,akhir:true,l:ASPEK[a],j:`Nilai akhir ${ASPEK[a].toLowerCase()}`}]);
+const ada13 = (d, id, a) => rinci13() && (a==='nilai' ? adaPokok(pokok13(d,id)) : RINCI13[a].some(([i])=>angkaAda((d.sum13[id]||{})[i])));
+function akhir13(d, id, a){ if (a==='nilai') return gabungNilai(pokok13(d,id),d,id); const x = d.sum13[id]||{}, v = rerataAda([x.prk,x.prd,x.pry]); return v==null ? null : Math.round(v); }
 function terapkan13(d, id, a){ const n = akhir13(d,id,a); if (n==null) delete d[a][id]; else d[a][id] = n; }
 const TEKS13 = {
   nilai:{A:'Sangat baik dan sempurna. Dapat mengingat, menganalisis, dan mengevaluasi semua kompetensi dasar.', B:'Baik. Dapat mengingat, mengetahui, menerapkan, dan menganalisis sebagian besar kompetensi dasar, tetapi kurang bisa mengevaluasi dua kompetensi dasar.', C:'Cukup. Dapat mengingat dan mengetahui sebagian kompetensi dasar, tetapi kurang bisa menerapkan, menganalisis, dan mengevaluasi beberapa kompetensi dasar.', D:'Kurang. Belum mencapai KKM dan perlu bimbingan untuk mengingat serta memahami kompetensi dasar.' /* [baru] */},
