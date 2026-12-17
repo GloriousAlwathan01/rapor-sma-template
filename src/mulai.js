@@ -1,7 +1,6 @@
 /* ===== Mulai ===== */
 if (!dalamClaude) $$('claude-header').forEach(e=>e.remove());
 $$('[data-app]').forEach(e=>e.textContent = NAMA_APP); $('#frSiap [name=sekolah]').setAttribute('value',SEKOLAH0.nama);
-$$('.logoApp').forEach(e=>e.src = LOGO);
 async function mulai(){ let catatan = '';
   if (dalamClaude) { try { const [db,user] = await Promise.race([Promise.all([window.claude.use('db'),window.claude.use('user')]), new Promise((_,n)=>setTimeout(()=>n(new Error('lama')),12000))]); const id = db && user && await user.id(); if (id) gudang = awan(db,id); else catatan = 'Anda belum masuk ke akun Claude, jadi data disimpan di browser ini saja.'; } catch(e){ console.warn(e); catatan = 'Penyimpanan akun Claude belum terhubung, jadi data disimpan di browser ini saja.'; } }
   try { if (!window.crypto || !crypto.subtle) throw new Error('kripto'); const o = await Promise.race([bacaAkun(), new Promise((_,n)=>setTimeout(()=>n(new Error('lama')),15000))]);

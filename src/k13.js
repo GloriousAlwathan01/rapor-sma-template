@@ -5,8 +5,18 @@ const MAPEL13 = {A:['Pendidikan Agama dan Budi Pekerti','Pendidikan Pancasila da
   B:['Seni Budaya','Pendidikan Jasmani, Olahraga, dan Kesehatan','Prakarya dan Kewirausahaan',MULOK0],
   IPS:['Geografi','Sejarah (Peminatan)','Sosiologi','Ekonomi','Bahasa Arab'], IPA:['Matematika (Peminatan)','Biologi','Fisika','Kimia','Bahasa Arab']};
 const KEL13 = [['A','Kelompok A'],['B','Kelompok B'],['C','Kelompok C']], ASPEK = {nilai:'Pengetahuan',ket:'Keterampilan'};
-/* A mulai 90, B+ mulai 86, B mulai 80, C mulai KKM, sisanya D */
-const predikat13 = n => { const a = S.sekolah; return !angkaAda(n) ? '' : n >= a.sb ? 'A' : n >= a.bplus ? 'B+' : n >= a.baik ? 'B' : n >= a.kktp ? 'C' : 'D'; };
+/* Aturan nilai Kurtilas ada di S.sekolah.kur13 dan tidak memakai KKTP Kurikulum Merdeka */
+const predikat13 = n => { const a = S.sekolah.kur13; return !angkaAda(n) ? '' : n >= a.a ? 'A' : n >= a.bp ? 'B+' : n >= a.b ? 'B' : n >= a.kkm ? 'C' : 'D'; };
+const aturK = k => is13(k) ? {sb:S.sekolah.kur13.a,baik:S.sekolah.kur13.b,kktp:S.sekolah.kur13.kkm,intensif:0} : S.sekolah, namaKkm = k => is13(k) ? 'KKM' : 'KKTP';
+/* Rincian nilai: pengetahuan dari penilaian harian (PH), tengah semester (PTS), dan akhir semester (PAS); keterampilan dari praktik, produk, dan proyek */
+const RINCI13 = {nilai:[['ph1','PH 1','Penilaian harian 1'],['ph2','PH 2','Penilaian harian 2'],['ph3','PH 3','Penilaian harian 3'],['pts','PTS','Penilaian tengah semester'],['pas','PAS','Penilaian akhir semester']],ket:[['prk','Praktik','Nilai praktik'],['prd','Produk','Nilai produk'],['pry','Proyek','Nilai proyek']]};
+const rinci13 = () => S.sekolah.kur13.cara==='rinci';
+const kolom13 = () => Object.keys(ASPEK).flatMap(a=>[...(rinci13()?RINCI13[a].map(([i,l,j])=>({a,i,l,j})):[]),{a,akhir:true,l:ASPEK[a],j:`Nilai akhir ${ASPEK[a].toLowerCase()}`}]);
+const ada13 = (d, id, a) => rinci13() && RINCI13[a].some(([i])=>angkaAda((d.sum13[id]||{})[i]));
+function akhir13(d, id, a){ const x = d.sum13[id]||{}, w = S.sekolah.kur13, r = l => { const v = l.map(i=>x[i]).filter(angkaAda); return v.length ? v.reduce((p,c)=>p+c,0)/v.length : null; };
+  if (a==='ket') { const v = r(['prk','prd','pry']); return v==null ? null : Math.round(v); }
+  const b = [[r(['ph1','ph2','ph3']),w.ph],[r(['pts']),w.pts],[r(['pas']),100-w.ph-w.pts]].filter(y=>y[0]!=null), j = b.reduce((p,c)=>p+c[1],0); return !b.length ? null : Math.round(j ? b.reduce((p,c)=>p+c[0]*c[1],0)/j : b.reduce((p,c)=>p+c[0],0)/b.length); }
+function terapkan13(d, id, a){ const n = akhir13(d,id,a); if (n==null) delete d[a][id]; else d[a][id] = n; }
 const TEKS13 = {
   nilai:{A:'Sangat baik dan sempurna. Dapat mengingat, menganalisis, dan mengevaluasi semua kompetensi dasar.', B:'Baik. Dapat mengingat, mengetahui, menerapkan, dan menganalisis sebagian besar kompetensi dasar, tetapi kurang bisa mengevaluasi dua kompetensi dasar.', C:'Cukup. Dapat mengingat dan mengetahui sebagian kompetensi dasar, tetapi kurang bisa menerapkan, menganalisis, dan mengevaluasi beberapa kompetensi dasar.', D:'Kurang. Belum mencapai KKM dan perlu bimbingan untuk mengingat serta memahami kompetensi dasar.' /* [baru] */},
   ket:{A:'Sangat baik dan sempurna. Sangat aktif bertanya, mencoba, menalar, dan kreatif dalam menyelesaikan semua soal.', B:'Baik. Aktif bertanya, mencoba, menalar, dan kreatif dalam menyelesaikan sebagian besar soal cerita.', C:'Cukup. Aktif bertanya, mencoba, menalar, dan kreatif dalam menyelesaikan soal cerita.', D:'Kurang. Belum mencapai KKM dan perlu bimbingan dalam bertanya, mencoba, dan menalar.' /* [baru] */}};
@@ -27,7 +37,7 @@ const desimal = v => angkaAda(v) ? String(v).replace('.',',') : '';
 const bacaDesimal = v => { const n = Math.round(parseFloat(String(v).trim().replace(',','.'))*10)/10; return n>=0 && n<=100 ? n : null; };
 
 function susun13(k, m, s, kosong){
-  const d = dataSem(m,s), a = S.sekolah, g = S.guru[k.waliId]||{}, t = asp => KEL13.map(([i,l])=>({judul:l,baris:k.mapel.filter(x=>x.kel===i).map((x,n)=>({no:n+1,nama:namaMapel(x,m),kkm:a.kktp,nilai:desimal(d[asp][x.id]),pred:predikat13(d[asp][x.id]),desk:deskripsi13(d,x,asp)}))})).filter(x=>x.baris.length);
+  const d = dataSem(m,s), a = S.sekolah, g = S.guru[k.waliId]||{}, t = asp => KEL13.map(([i,l])=>({judul:l,baris:k.mapel.filter(x=>x.kel===i).map((x,n)=>({no:n+1,nama:namaMapel(x,m),kkm:a.kur13.kkm,nilai:desimal(d[asp][x.id]),pred:predikat13(d[asp][x.id]),desk:deskripsi13(d,x,asp)}))})).filter(x=>x.baris.length);
   const eks = d.ekskul.filter(e=>e.nama).map((e,i)=>({no:i+1,nama:e.nama,pred:HURUF_PRED[e.pred]||'',ket:ketEkskul(e)||''})); while (eks.length<4) eks.push({no:eks.length+1,nama:'',pred:'',ket:''});
   const pr = d.prestasi.filter(x=>x.nama).map((x,i)=>({no:i+1,...x})); while (pr.length<4) pr.push({no:pr.length+1,nama:'',ket:''});
   const h = v => kosong ? '.....' : +v ? String(+v) : '-';

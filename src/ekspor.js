@@ -78,7 +78,7 @@ function legerAspek(wb, k, murid, s, kertas, asp){
   const ws = wb.addWorksheet(is13(k)?`Leger ${ASPEK[asp].toLowerCase()}`:'Leger nilai', {views:[{state:'frozen',xSplit:2,ySplit:4}], pageSetup:{paperSize:kertas==='f4'?14:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
   const mp = k.mapel.filter(x=>x.kel!=='pilihan'||murid.some(m=>pilihan(m,s).includes(x.id))), f = (b)=>({name:'Arial',size:10,bold:!!b});
   ws.getCell('A1').value = `Leger Nilai ${is13(k)?ASPEK[asp]+' ':''}Kelas ${k.nama}`; ws.getCell('A1').font = {name:'Arial',size:13,bold:true};
-  ws.getCell('A2').value = `${S.sekolah.nama}, Semester ${s} (${s==1?'Ganjil':'Genap'}), Tahun Ajaran ${k.tahun}. KKTP ${S.sekolah.kktp}`; ws.getCell('A2').font = f();
+  ws.getCell('A2').value = `${S.sekolah.nama}, Semester ${s} (${s==1?'Ganjil':'Genap'}), Tahun Ajaran ${k.tahun}. ${namaKkm(k)} ${aturK(k).kktp}`; ws.getCell('A2').font = f();
   const kepala = ['No.','Nama Murid','NIS','NISN',...mp.map(x=>x.agama?'Pendidikan Agama dan Budi Pekerti':x.nama),'Jumlah','Rata-rata','Sakit','Izin','Tanpa Ket.'];
   ws.columns = kepala.map((h,i)=>({width:i===0?5:i===1?30:i===2?11:i===3?14:i<4+mp.length?12:10}));
   const hr = ws.getRow(4); kepala.forEach((h,i)=>{ const c = hr.getCell(i+1); c.value = h; c.font = f(1); c.border = KOTAK; c.alignment = {wrapText:true,horizontal:'center',vertical:'middle'}; c.fill = {type:'pattern',pattern:'solid',fgColor:{argb:'FFE8EAED'}}; }); hr.height = 92;
@@ -86,7 +86,7 @@ function legerAspek(wb, k, murid, s, kertas, asp){
   murid.forEach((m,i)=>{ const d = dataSem(m,s), rw = 5+i, ids = mapelMurid(k,m,s).map(x=>x.id), v = mp.map(x=>ids.includes(x.id)?(d[asp][x.id]??null):null), ada = v.filter(x=>x!=null&&x!==''), jml = ada.reduce((x,y)=>x+y,0);
     const isi = [i+1,m.nama,m.nis,m.nisn,...v,{formula:`IF(COUNT(${a}${rw}:${z}${rw})=0,"",SUM(${a}${rw}:${z}${rw}))`,result:ada.length?jml:''},{formula:`IF(COUNT(${a}${rw}:${z}${rw})=0,"",AVERAGE(${a}${rw}:${z}${rw}))`,result:ada.length?jml/ada.length:''},+d.absen.s||0,+d.absen.i||0,+d.absen.a||0];
     isi.forEach((x,j)=>{ const c = ws.getCell(rw,j+1); c.value = x; c.font = f(); c.border = KOTAK; c.alignment = {horizontal:j===1?'left':'center'}; if (j===5+mp.length) c.numFmt = '0.00'; }); });
-  if (murid.length) ws.addConditionalFormatting({ref:`${a}5:${z}${4+murid.length}`,rules:[{type:'expression',priority:1,formulae:[`AND(ISNUMBER(${a}5),${a}5<${S.sekolah.kktp})`],style:{font:{color:{argb:'FFC8102E'},bold:true}}}]});
+  if (murid.length) ws.addConditionalFormatting({ref:`${a}5:${z}${4+murid.length}`,rules:[{type:'expression',priority:1,formulae:[`AND(ISNUMBER(${a}5),${a}5<${aturK(k).kktp})`],style:{font:{color:{argb:'FFC8102E'},bold:true}}}]});
 }
 async function excelRapor(k, murid, s, kertas, kosong, satu){
   const wb = new window.ExcelJS.Workbook(); wb.creator = 'Rapor SMA'; const pakai = new Set(['leger nilai','leger pengetahuan','leger keterampilan']);
@@ -122,12 +122,12 @@ async function excelLeger(k, murid, s, kertas){ const wb = new window.ExcelJS.Wo
 function pdfLeger(k, murid, s, kertas){
   const doc = new window.jspdf.jsPDF({unit:'mm', orientation:'landscape', format:kertas==='f4'?[215,330]:'a4', compress:true}), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), mp = k.mapel.filter(x=>x.kel!=='pilihan'||murid.some(m=>pilihan(m,s).includes(x.id)));
   aspekK(k).forEach((asp,ia)=>{ if (ia) doc.addPage();
-  doc.setFont('helvetica','bold').setFontSize(13).text(`LEGER NILAI ${is13(k)?ASPEK[asp].toUpperCase()+' ':''}KELAS ${k.nama}`,12,14); doc.setFont('helvetica','normal').setFontSize(9).text(`${S.sekolah.nama}  |  Semester ${s}, Tahun Ajaran ${k.tahun}  |  KKTP ${S.sekolah.kktp}  |  Wali kelas: ${(S.guru[k.waliId]||{}).nama||'-'}`,12,20);
+  doc.setFont('helvetica','bold').setFontSize(13).text(`LEGER NILAI ${is13(k)?ASPEK[asp].toUpperCase()+' ':''}KELAS ${k.nama}`,12,14); doc.setFont('helvetica','normal').setFontSize(9).text(`${S.sekolah.nama}  |  Semester ${s}, Tahun Ajaran ${k.tahun}  |  ${namaKkm(k)} ${aturK(k).kktp}  |  Wali kelas: ${(S.guru[k.waliId]||{}).nama||'-'}`,12,20);
   const nilai = (m,x) => mapelMurid(k,m,s).includes(x) ? dataSem(m,s)[asp][x.id] ?? '' : '-', rm = m => { const v = mp.map(x=>nilai(m,x)).filter(y=>typeof y==='number'); return v.length ? (v.reduce((a,b)=>a+b,0)/v.length).toFixed(1).replace('.',',') : ''; }, stat = f => mp.map(x=>{ const v = murid.map(m=>nilai(m,x)).filter(y=>typeof y==='number'); return v.length ? f(v) : ''; }), rt = v => (v.reduce((a,b)=>a+b,0)/v.length).toFixed(1).replace('.',',');
   const isi = murid.map((m,i)=>{ const d = dataSem(m,s); return [i+1,m.nama,m.nisn,...mp.map(x=>nilai(m,x)),rm(m),+d.absen.s||0,+d.absen.i||0,+d.absen.a||0]; });
   doc.autoTable({startY:24, margin:{left:12,right:12,bottom:14}, theme:'grid', styles:{font:'helvetica',fontSize:8,cellPadding:1.2,lineColor:0,lineWidth:.15,textColor:0,halign:'center',valign:'middle',fillColor:false}, headStyles:{fillColor:[226,240,231],textColor:0,fontStyle:'bold',fontSize:7.5}, footStyles:{fillColor:[245,245,245],textColor:0,fontStyle:'bold'}, showFoot:'lastPage',
     head:[['No.','Nama Murid','NISN',...mp.map(x=>singkat(x.nama)),'Rata-rata','S','I','A']], body:isi, foot:[['','Rata-rata kelas','',...stat(rt),'','','',''],['','Tertinggi','',...stat(v=>Math.max(...v)),'','','',''],['','Terendah','',...stat(v=>Math.min(...v)),'','','','']], columnStyles:{1:{halign:'left',cellWidth:44}},
-    didParseCell:c=>{ if (c.section==='body' && c.column.index>2 && c.column.index<3+mp.length && typeof c.cell.raw==='number' && c.cell.raw<S.sekolah.kktp) { c.cell.styles.textColor = [184,28,43]; c.cell.styles.fontStyle = 'bold'; } if (c.section==='foot' && c.column.index===1) c.cell.styles.halign = 'left'; },
+    didParseCell:c=>{ if (c.section==='body' && c.column.index>2 && c.column.index<3+mp.length && typeof c.cell.raw==='number' && c.cell.raw<aturK(k).kktp) { c.cell.styles.textColor = [184,28,43]; c.cell.styles.fontStyle = 'bold'; } if (c.section==='foot' && c.column.index===1) c.cell.styles.halign = 'left'; },
     didDrawPage:()=>{ doc.setFontSize(7.5).setTextColor(90).text(`Halaman ${doc.getNumberOfPages()}`,W-12,H-7,{align:'right'}); doc.setTextColor(0); }}); });
   return doc.output('arraybuffer');
 }

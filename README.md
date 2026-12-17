@@ -1,10 +1,12 @@
 # Rapor SMA
 
-Aplikasi rapor SMA sumber terbuka untuk Kurikulum Merdeka, kelas 10, 11, dan 12. Guru mengisi nilai, deskripsinya ditulis otomatis, lalu rapor dicetak ke PDF atau Excel. Aplikasinya satu file HTML dan jalan tanpa internet.
+Aplikasi rapor SMA sumber terbuka untuk Kurikulum Merdeka dan Kurikulum 2013 (Kurtilas), kelas 10, 11, dan 12. Guru mengisi nilai, deskripsinya ditulis otomatis, lalu rapor dicetak ke PDF atau Excel. Aplikasinya satu file HTML dan jalan tanpa internet.
 
 ![Dashboard admin](gambar/dashboard.png)
 
 ![Pengisian rapor murid](gambar/rapor-murid.png)
+
+![Pengaturan warna](gambar/tampilan.png)
 
 ## Coba sekarang
 
@@ -25,7 +27,9 @@ Semua nama di data contoh adalah rekaan.
 - Impor guru beserta akunnya, dan impor nilai per mapel
 - Pengajuan dan penguncian rapor
 - Nama kepala sekolah mengikuti masa jabatan, jadi rapor lama tetap benar
-- Format Kurikulum 2013 sebagai pilihan per kelas, untuk rapor lama
+- Kurikulum Merdeka atau Kurtilas, dipilih untuk satu sekolah atau per kelas, dengan aturan nilai dan cara mengisi sendiri-sendiri
+- Warna admin, wali kelas, guru mapel, dan halaman masuk bisa disesuaikan dengan logo sekolah
+- Foto sekolah di halaman masuk
 
 ## Batasannya
 
@@ -37,7 +41,7 @@ Semua nama di data contoh adalah rekaan.
 
 ## Menyesuaikan untuk sekolah sendiri
 
-Tanpa mengubah kode: buat akun admin, lalu isi menu **Data sekolah**. Nama, logo, kepala sekolah, batas nilai, dan ekstrakurikuler bisa diubah di sana.
+Tanpa mengubah kode: buat akun admin, lalu isi menu **Data sekolah**. Nama, logo, kepala sekolah, batas nilai, dan ekstrakurikuler bisa diubah di sana. Warna dan foto halaman masuk ada di menu **Tampilan**.
 
 Supaya isian awalnya langsung cocok, ubah file berikut lalu rakit ulang.
 
@@ -68,6 +72,8 @@ Hasilnya ada di `dist/aplikasi-rapor-sma.html`.
 | `src/dasbor.js` | Dashboard |
 | `src/kelola.js` | Menu admin |
 | `src/impor.js` | Impor murid dan guru satu sekolah |
+| `src/kurikulum.js` | Pilihan kurikulum dan penggantiannya |
+| `src/tampilan.js` | Warna tiap peran dan halaman masuk |
 | `src/mengajar.js` | Nilai mapel, status, dan leger |
 | `src/rapor.js` | Rapor murid dan cetak |
 | `src/contoh.js` | Data contoh |
