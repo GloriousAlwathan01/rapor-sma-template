@@ -98,7 +98,7 @@ async function excelRapor(k, murid, s, kertas, kosong, satu){
 
 /* ===== Pelengkap rapor: sampul, identitas sekolah, identitas murid ===== */
 function pdfPelengkap(k, murid, kertas){
-  const doc = new window.jspdf.jsPDF({unit:'mm', format:kertas==='f4'?[215,330]:'a4', compress:true}), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), a = {...S.sekolah,...kepsekUntuk(k.tahun,ui.sem)}, g = '........................................................';
+  const doc = new window.jspdf.jsPDF({unit:'mm', format:kertas==='f4'?[215,330]:'a4', compress:true}), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), a = {...S.sekolah,...kepsekUntuk(k,ui.sem)}, g = '........................................................';
   const teks = (s,x,y,o={}) => { doc.setFont('times',o.tebal?'bold':'normal').setFontSize(o.u||11.5).setTextColor(0); const b = doc.splitTextToSize(String(s||''), o.l||W-40); doc.text(b,x,y,{align:o.h||'left'}); return b.length*(o.u||11.5)*.42; };
   const daftar = (b,y,xl,xi) => { b.forEach(([n,l,v])=>{ teks(n,22,y); teks(l,xl,y); if (v!==undefined) { teks(':',xi-4,y); y += Math.max(6.9, teks(v||g,xi,y,{l:W-xi-18})+2.4); } else y += 6.9; }); return y; };
   murid.forEach((m,i)=>{ if (i) doc.addPage(); const x = m || {}, T = {h:'center',tebal:1};

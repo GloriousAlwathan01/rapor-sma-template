@@ -69,9 +69,12 @@ try {
   const kepala = async (th, ya, bukan) => { await c.selectOption('#pTahun', th); await c.click('#rel [data-l=rapor]'); await c.waitForFunction(r => new RegExp(r).test(document.querySelector('#kertas .ttd')?.innerText || ''), ya.source, { timeout: 3000 }).catch(() => {}); const x = await c.locator('#kertas .ttd').innerText(); assert.match(x, ya, th); assert.doesNotMatch(x, bukan, th); };
   const halaman = async (p, l) => { await c.selectOption('#pPeran', p); await c.click(`#rel [data-l=${l}]`); };
   await halaman('admin', 'sekolah'); const [baru, dulu] = (await c.locator('.pimpin [name=nama]').evaluateAll(x => x.map(e => e.value))).map(x => new RegExp(x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))), TH = await c.$$eval('#pTahun option', x => x.map(o => o.value).sort().reverse());
-  await halaman('wali', 'rapor'); await kepala(TH[0], baru, dulu); await kepala(TH[1], dulu, baru);
-  await halaman('admin', 'sekolah'); await c.locator('.pimpin select').first().selectOption(`${TH[1]}-1`); await halaman('wali', 'rapor'); await kepala(TH[1], baru, dulu);
-  await halaman('admin', 'sekolah'); await c.click('[data-a=pimpinanTambah]'); await c.fill('#frForm [name=nama]', 'Kepala Uji'); await c.selectOption('#frForm [name=mulai]', `${TH[1]}-1`); await c.click('#bForm'); assert.match(await c.innerText('#frForm'), /Sudah ada kepala sekolah lain/);
-  await c.selectOption('#frForm [name=mulai]', `${TH[0]}-1`); await c.click('#bForm'); await c.waitForSelector('#dForm', { state: 'hidden' }); assert.equal(await c.locator('.pimpin').count(), 3); await halaman('wali', 'rapor'); await kepala(TH[0], /Kepala Uji/, baru); await kepala(TH[1], baru, /Kepala Uji/);
+  const Y = +TH[0].slice(0, 4), mulai = async v => { await halaman('admin', 'sekolah'); await c.locator('.pimpin [type=date]').first().fill(v); await halaman('wali', 'rapor'); };
+  await mulai(`${Y}-07-01`); await kepala(TH[0], baru, dulu); await kepala(TH[1], dulu, baru);
+  await mulai(`${Y - 1}-12-20`); await kepala(TH[1], dulu, baru); // rapor semester 1 tertanggal 19 Desember
+  await c.selectOption('#pSem', '2'); await kepala(TH[1], baru, dulu); await c.selectOption('#pSem', '1');
+  await mulai(`${Y - 1}-12-19`); await kepala(TH[1], baru, dulu);
+  await halaman('admin', 'sekolah'); await c.click('[data-a=pimpinanTambah]'); await c.fill('#frForm [name=nama]', 'Kepala Uji'); await c.fill('#frForm [name=mulai]', `${Y - 1}-12-19`); await c.click('#bForm'); assert.match(await c.innerText('#frForm'), /Sudah ada kepala sekolah lain/);
+  await c.fill('#frForm [name=mulai]', `${Y}-07-01`); await c.click('#bForm'); await c.waitForSelector('#dForm', { state: 'hidden' }); assert.equal(await c.locator('.pimpin').count(), 3); await halaman('wali', 'rapor'); await kepala(TH[0], /Kepala Uji/, baru); await kepala(TH[1], baru, /Kepala Uji/);
   assert.deepEqual(galat, []); console.log('Semua alur lolos.');
 } catch (e) { await h.screenshot({ path: '/tmp/gagal.png' }); console.log(galat); throw e; } finally { await b.close(); }

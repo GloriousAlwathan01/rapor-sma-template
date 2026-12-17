@@ -7,10 +7,11 @@ const tahunIni = () => { const d = new Date(), y = d.getFullYear(); return d.get
 const semIni = () => new Date().getMonth() >= 6 ? 1 : 2;
 
 const SEKOLAH0 = {nama:'',npsn:'',alamat:'',desa:'',kec:'',kota:'',prov:'',pos:'',telp:'',web:'',email:'',kementerian:'Kementerian Pendidikan Dasar dan Menengah',bplus:86,logo:LOGO,kktp:75,baik:80,sb:90,intensif:60,bobotSas:40,waliIsi:true,kertas:'a4',ekskul:[...EKSKUL0],...SEKOLAH_INI};
-/* Kepala sekolah menurut masa jabatan. Rapor memakai yang menjabat pada tahun ajaran dan semester rapor itu; mulai '' berarti sejak awal. */
-const kepsekUntuk = (tahun, s) => { const l = [...S.sekolah.pimpinan].sort((a,b)=>a.mulai<b.mulai?1:-1), p = l.find(x=>x.mulai<=`${tahun}-${s}`) || l[l.length-1] || {}; return {kepsek:p.nama||'', nipKepsek:p.nip||''}; };
+/* Kepala sekolah menurut masa jabatan. Yang dipakai adalah yang menjabat pada tanggal rapor. Tanggal yang kosong atau lewat dari semesternya dianggap akhir semester, jadi rapor lama yang telat dicetak tetap memakai nama lama. */
+const tglRapor = (k, s) => { const y = +k.tahun.slice(0,4), akhir = s==1 ? `${y}-12-31` : `${y+1}-07-31`, t = k.tanggal[s]; return t && t<akhir ? t : akhir; };
+const kepsekUntuk = (k, s) => { const l = [...S.sekolah.pimpinan].sort((a,b)=>a.mulai<b.mulai?1:-1), p = l.find(x=>x.mulai<=tglRapor(k,s)) || l[l.length-1] || {}; return {kepsek:p.nama||'', nipKepsek:p.nip||''}; };
 /* data lama hanya punya satu kepala sekolah */
-function rapiSekolah(o = {}){ const {kepsek, nipKepsek, ...a} = {...SEKOLAH0,...o}; if (!a.pimpinan) { a.pimpinan = PIMPINAN0(); const n = (kepsek||'').trim(); const p = a.pimpinan.findIndex(x=>n&&x.nama===n); if (p>=0) a.pimpinan[p].nip = nipKepsek||''; else if (n) a.pimpinan = a.nama===SEKOLAH0.nama&&a.pimpinan.length>1 ? [{...a.pimpinan[0],nama:n,nip:nipKepsek||''},...a.pimpinan.slice(1)] : [{nama:n,nip:nipKepsek||'',mulai:''}]; } return a; }
+function rapiSekolah(o = {}){ const {kepsek, nipKepsek, ...a} = {...SEKOLAH0,...o}; if (!a.pimpinan) { a.pimpinan = PIMPINAN0(); const n = (kepsek||'').trim(); const p = a.pimpinan.findIndex(x=>n&&x.nama===n); if (p>=0) a.pimpinan[p].nip = nipKepsek||''; else if (n) a.pimpinan = a.nama===SEKOLAH0.nama&&a.pimpinan.length>1 ? [{...a.pimpinan[0],nama:n,nip:nipKepsek||''},...a.pimpinan.slice(1)] : [{nama:n,nip:nipKepsek||'',mulai:''}]; } a.pimpinan = a.pimpinan.map(p=>{ const m = /^(\d{4})\/\d{4}-([12])$/.exec(p.mulai); if (!m) return p; const b = PIMPINAN0().find(x=>x.nama&&x.nama===p.nama); /* isian lama per semester */ return {...p,mulai:b ? b.mulai : m[2]==='1' ? `${m[1]}-07-01` : `${+m[1]+1}-01-01`}; }); return a; }
 const KOSONG = () => ({sekolah:rapiSekolah(), guru:{}, kelas:{}, siswa:{}, foto:{}, log:[]});
 let S = KOSONG();
 
@@ -114,7 +115,7 @@ function susunRapor(k, m, s){
     kanan:[['Kelas',k.nama],['Fase',k.tingkat===10?'E':'F'],['Semester',s==1?'1 (Ganjil)':'2 (Genap)'],['Tahun Ajaran',k.tahun]],
     grup, koku:teksKoku(k,m,s), eks, absen:[['Sakit',h(d.absen.s)],['Izin',h(d.absen.i)],['Tanpa Keterangan',h(d.absen.a)]], catatan:d.catatan,
     putusan: s==2 ? (kosong && k.tingkat<12 ? '................................................' : d.putusan) : '',
-    ttd:{tempat:`${a.kota||'....................'}, ${tglIndo(k.tanggal[s])||'....................'}`, wali:(S.guru[k.waliId]||{}).nama||'', nipWali:(S.guru[k.waliId]||{}).nip||'', ...kepsekUntuk(k.tahun,s)},
+    ttd:{tempat:`${a.kota||'....................'}, ${tglIndo(k.tanggal[s])||'....................'}`, wali:(S.guru[k.waliId]||{}).nama||'', nipWali:(S.guru[k.waliId]||{}).nip||'', ...kepsekUntuk(k,s)},
     prestasi:d.prestasi.filter(x=>x.nama).map((x,i)=>({no:i+1,...x})), kaki:kakiRapor(k,m,s,kosong)};
 }
 

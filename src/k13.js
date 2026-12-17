@@ -34,7 +34,7 @@ function susun13(k, m, s, kosong){
   return {k13:true, kosong, kiri:[['Nama Sekolah',a.nama],['Alamat',a.alamat],['Nama Peserta Didik',m.nama],['NIS/NISN',[m.nis,m.nisn].filter(Boolean).join(' / ')]], kanan:[['Kelas',k.nama],['Semester',s==1?'1/Ganjil':'2/Genap'],['Tahun Pelajaran',k.tahun],['','']],
     sikap:[['1. Sikap Spiritual',d.sikap.sp,teksSikap(d,'sp')],['2. Sikap Sosial',d.sikap.so,teksSikap(d,'so')]], tabel:[['B. PENGETAHUAN','Pengetahuan',t('nilai')],['C. KETERAMPILAN','Keterampilan',t('ket')]], eks, prestasi:pr,
     absen:[['Sakit',h(d.absen.s)],['Izin',h(d.absen.i)],['Tanpa Keterangan',h(d.absen.a)]], catatan:[d.catatan, s==2&&d.putusan?`Keputusan: ${d.putusan}.`:''].filter(Boolean).join('\n'),
-    ttd:{tempat:`${a.kota||'....................'}, ${tglIndo(k.tanggal[s])||'....................'}`, wali:g.nama||'', nipWali:g.nip||'', ...kepsekUntuk(k.tahun,s)}, kaki:kakiRapor(k,m,s,kosong)};
+    ttd:{tempat:`${a.kota||'....................'}, ${tglIndo(k.tanggal[s])||'....................'}`, wali:g.nama||'', nipWali:g.nip||'', ...kepsekUntuk(k,s)}, kaki:kakiRapor(k,m,s,kosong)};
 }
 
 /* ----- pratinjau ----- */
