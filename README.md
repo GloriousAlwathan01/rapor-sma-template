@@ -21,7 +21,8 @@ Semua nama di data contoh adalah rekaan.
 - Deskripsi otomatis sesuai nilai, dan tetap bisa diedit
 - Kokurikuler, ekstrakurikuler, prestasi, kehadiran, dan catatan wali kelas
 - Cetak rapor, sampul, identitas murid, dan leger
-- Impor murid dan nilai dari Excel
+- Impor murid satu sekolah dari Excel milik sekolah, kelasnya dibuat otomatis
+- Impor guru beserta akunnya, dan impor nilai per mapel
 - Pengajuan dan penguncian rapor
 - Nama kepala sekolah mengikuti masa jabatan, jadi rapor lama tetap benar
 - Format Kurikulum 2013 sebagai pilihan per kelas, untuk rapor lama
@@ -66,6 +67,7 @@ Hasilnya ada di `dist/aplikasi-rapor-sma.html`.
 | `src/kerangka.js` | Login, akun, menu, dan simpan otomatis |
 | `src/dasbor.js` | Dashboard |
 | `src/kelola.js` | Menu admin |
+| `src/impor.js` | Impor murid dan guru satu sekolah |
 | `src/mengajar.js` | Nilai mapel, status, dan leger |
 | `src/rapor.js` | Rapor murid dan cetak |
 | `src/contoh.js` | Data contoh |

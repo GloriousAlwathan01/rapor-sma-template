@@ -14,7 +14,7 @@ const antre = new Map(); let jam, sedang = false;
 function simpan(id){ if (contoh) return; const x = id.slice(2), p = id[0], v = id==='sekolah' ? S.sekolah : id==='log' ? {isi:S.log} : p==='f' ? (S.foto[x] ? {d:S.foto[x]} : null) : S[PETA[p]][x]; antre.set(id, v||null); status('Menyimpan…'); clearTimeout(jam); jam = setTimeout(kuras,500); }
 const simpanM = () => simpan('s_'+ui.murid);
 async function kuras(){ if (sedang || !sesi) return; const s = sesi; sedang = true; let gagal = false;
-  while (antre.size && !gagal){ const [id,v] = antre.entries().next().value; antre.delete(id); try { v ? await gudang.tulis('db_'+id, await segelIsi(s.kunci,v)) : await gudang.hapus('db_'+id); } catch(e){ console.error(e); if (!antre.has(id)) antre.set(id,v); gagal = true; } }
+  while (antre.size && !gagal){ const a = [...antre].slice(0,8); a.forEach(x=>antre.delete(x[0])); if (antre.size>20) status(`Menyimpan, sisa ${antre.size}…`); await Promise.all(a.map(async ([id,v])=>{ try { v ? await gudang.tulis('db_'+id, await segelIsi(s.kunci,v)) : await gudang.hapus('db_'+id); } catch(e){ console.error(e); if (!antre.has(id)) antre.set(id,v); gagal = true; } })); }
   sedang = false; if (gagal){ status('Belum tersimpan, mencoba lagi…',1); jam = setTimeout(kuras,5000); } else { const t = new Date(); status(`Tersimpan ${String(t.getHours()).padStart(2,'0')}.${String(t.getMinutes()).padStart(2,'0')}`); } }
 function status(t,buruk){ const e = $('#status'); e.textContent = t; e.classList.toggle('buruk',!!buruk); }
 function catat(teks){ S.log.unshift({t:Date.now(),oleh:saya().nama,teks}); S.log = S.log.slice(0,80); simpan('log'); }
