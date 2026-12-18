@@ -1,0 +1,11 @@
+# Untuk hosting yang tidak bisa mengarahkan domain ke folder public
+Options -Indexes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(\.env|\.git|storage|vendor|database|config|bootstrap|app|tests)(/|$) - [F,L]
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<FilesMatch "^\.env|composer\.(json|lock)$|^artisan$">
+    Require all denied
+</FilesMatch>

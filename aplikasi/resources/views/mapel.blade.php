@@ -1,0 +1,31 @@
+@extends('aplikasi')
+@section('judul', "$mapel->nama, kelas $kelas->nama")
+@section('isi')
+@php($semua = $kelompok->flatMap(fn ($g) => $g['lembar']->values()))
+@php($mp = fn ($l) => $l->mapel->firstWhere('id', $mapel->id))
+@php($terisi = $semua->filter(fn ($l) => ($n = $l->nilai->get($mapel->id)) && $n->akhir !== null && (! $kurtilas || $n->keterampilan !== null))->count())
+<div class="kepala"><div><a class="balik" href="/kelas/{{ $kelas->id }}?semester={{ $semester }}">‹ Kelas {{ $kelas->nama }}</a><h1>{{ $mapel->nama }}</h1><p class="sub">Kelas {{ $kelas->nama }}, semester {{ $semester }}, pengajar {{ $mapel->guru->nama ?? 'belum diatur' }}</p></div><x-semester :semester="$semester" /></div>
+@unless($boleh)<p class="info">{{ $kiriman ? 'Nilai sudah dikirim pada '.$kiriman->dikirim_pada->translatedFormat('j F Y, H.i').'.'.($bolehTarik ? ' Tarik kembali bila perlu diubah.' : '') : ($kelas->statusSemester($semester) === 'draf' ? 'Nilai ini hanya bisa dilihat. Yang mengisi adalah guru mapelnya.' : 'Rapor kelas ini sudah diajukan atau dikunci, jadi nilainya tidak bisa diubah.') }}</p>@endunless
+<div class="deret">@unless($kurtilas)<a class="tombol" href="/kelas/{{ $kelas->id }}/mapel/{{ $mapel->id }}/tp?semester={{ $semester }}">Tujuan pembelajaran</a>@endunless
+@foreach($kelompok as $g)<a class="tombol" href="/kelas/{{ $kelas->id }}/mapel/{{ $mapel->id }}/excel?semester={{ $semester }}&amp;agama={{ urlencode($g['kunci']) }}">Unduh format Excel{{ $g['kunci'] ? ", {$g['kunci']}" : '' }}</a>@endforeach
+@if($boleh && $semua->isNotEmpty())<form method="post" action="/kelas/{{ $kelas->id }}/mapel/{{ $mapel->id }}/excel" enctype="multipart/form-data" data-tunggu="excel">@csrf<input type="hidden" name="semester" value="{{ $semester }}"><label class="tombol unggah">Impor Excel<input type="file" name="file" accept=".xlsx" class="unggahLangsung"></label></form>
+<form method="post" action="/kelas/{{ $kelas->id }}/mapel/{{ $mapel->id }}/kirim" data-tunggu="kirim">@csrf<input type="hidden" name="semester" value="{{ $semester }}"><button class="utama" data-tanya="Kirim nilai ke wali kelas? Murid yang belum dinilai tetap kosong. Setelah dikirim, nilai tidak bisa diubah sampai ditarik kembali.">Kirim nilai</button></form>@endif
+@if($bolehTarik)<form method="post" action="/kelas/{{ $kelas->id }}/mapel/{{ $mapel->id }}/tarik">@csrf<input type="hidden" name="semester" value="{{ $semester }}"><button>{{ $mapel->guru_id === auth()->id() ? 'Tarik kembali' : 'Kembalikan ke guru' }}</button></form>@endif</div>
+@if($g = session('galatImpor'))<section class="kartu"><h2>{{ count($g) }} isian di Excel dilewati</h2><ul class="daftarGalat">@foreach($g as $x)<li>{{ $x }}</li>@endforeach</ul></section>@endif
+<x-data-isian :kelas="$kelas" :semester="$semester" :tuntas="$semua->first()?->tuntas() ?? 0" :mapel="$semua->mapWithKeys(fn ($l) => [$l->anggota->id => [$mapel->id => $l->untukLayar($mp($l))]])->all()" />
+@if($semua->isEmpty())<section class="kartu"><h2>Belum ada murid di mapel ini</h2><p class="sub">{{ $mapel->kelompok === 'pilihan' ? 'Wali kelas atau admin menentukannya di halaman Mapel pilihan.' : 'Admin belum memasukkan murid ke kelas ini.' }}</p></section>@endif
+@foreach($kelompok as $gi => $g)
+<section class="kartu"><h2>{{ $g['kunci'] ? "Murid beragama {$g['kunci']}" : 'Nilai murid' }}</h2><p class="sub"><span class="jumlahNilai">{{ $terisi }}</span> dari {{ $semua->count() }} murid sudah dinilai. Nilai akhir: {{ $rumus }}.</p>
+<div class="gulir"><table class="kisi"><thead><tr><th>Nama murid</th>@foreach($g['kolom'] as $k)<th title="{{ $k['judul'] }}">{{ $k['label'] }}@unless($k['p'])<small>tidak dihitung</small>@endunless</th>@if($k['hasil'] && $kurtilas)<th>Predikat</th>@endif @endforeach<th class="kiri">Deskripsi di rapor</th></tr></thead><tbody>
+@foreach($g['lembar']->values() as $r => $l)@php($a = $l->anggota->id)@php($nm = $l->anggota->murid->nama)@php($h = $l->hasilRincian($mp($l)))<tr><th scope="row">{{ $nm }}</th>
+@foreach($g['kolom'] as $c => $k)<td><input class="n" inputmode="decimal" maxlength="5" autocomplete="off" data-g="{{ $gi }}" data-r="{{ $r }}" data-c="{{ $c }}" data-a="{{ $a }}" data-m="{{ $mapel->id }}" data-k="{{ $k['k'] }}" data-boleh="{{ (int) $boleh }}" value="{{ \App\Rapor\KolomNilai::tulis(\App\Rapor\KolomNilai::ambil($l, $mp($l), $k['k'])) }}" aria-label="{{ $nm }}, {{ $k['label'] }}" @readonly(! $boleh || ($k['hasil'] && $h[$k['k']] !== null))></td>@if($k['hasil'] && $kurtilas)<td><b data-sebutan="{{ $a }}|{{ $mapel->id }}|{{ $k['k'] }}"></b></td>@endif @endforeach
+<td class="kiri desk"><span data-desk="{{ $a }}|{{ $mapel->id }}|deskripsi"></span>@if($kurtilas)<span data-desk="{{ $a }}|{{ $mapel->id }}|deskripsi_keterampilan"></span>@endif @if($boleh)<button type="button" class="kecil" data-ubah-desk="{{ $a }}|{{ $mapel->id }}" data-n="{{ $nm }}">Ubah</button>@endif</td></tr>@endforeach
+</tbody></table></div>
+@unless($kurtilas)<details><summary>Daftar tujuan pembelajaran semester ini</summary><ol>@foreach($g['lembar']->first()->tujuan($mp($g['lembar']->first())) as $t)<li>{{ $t->isi }}</li>@endforeach</ol></details>@endunless</section>
+@endforeach
+@if($boleh)<p class="sub" id="hasilTempel" role="status">Tekan Enter atau panah untuk pindah baris. Satu kolom atau beberapa kolom nilai dari Excel bisa langsung ditempel. Bila tidak memakai rincian, isi kolom {{ $kurtilas ? 'Pengetahuan dan Keterampilan' : 'Nilai akhir' }} saja.</p>
+<dialog id="dlgDesk" aria-labelledby="dlgJudul"><h2 id="dlgJudul"></h2><label>Deskripsi{{ $kurtilas ? ' pengetahuan' : '' }}<textarea rows="3" maxlength="2000" data-asp="deskripsi"></textarea></label><button type="button" class="tautan" data-asp="deskripsi" data-oto="" data-boleh="1">Kembalikan deskripsi otomatis</button>
+@if($kurtilas)<label>Deskripsi keterampilan<textarea rows="3" maxlength="2000" data-asp="deskripsi_keterampilan"></textarea></label><button type="button" class="tautan" data-asp="deskripsi_keterampilan" data-oto="" data-boleh="1">Kembalikan deskripsi otomatis</button>
+@else<div data-tanda="" data-boleh="1"><b>Tandai materi</b><p class="sub">Dipakai bila nilai per TP belum diisi.</p><div class="tps"></div></div>@endif
+<div><button type="button" class="utama" data-tutup>Selesai</button></div></dialog>@endif
+@endsection

@@ -12,3 +12,6 @@ Cadangan rapor*.json
 *.pdf
 *.sql
 *.dump
+
+# file uji rekaan, bukan data murid asli
+!/aplikasi/tests/acuan/gaya-dapodik.xlsx
