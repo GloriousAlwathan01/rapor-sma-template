@@ -8,6 +8,20 @@ Aplikasi rapor SMA sumber terbuka untuk Kurikulum Merdeka dan Kurikulum 2013 (Ku
 
 ![Pengaturan warna](gambar/tampilan.png)
 
+## Dua versi
+
+| Versi | Untuk | Folder |
+|---|---|---|
+| **Demo**, satu file HTML | Mencoba alurnya di satu laptop. Data tersimpan di browser | folder utama repo |
+| **Server** | Dipakai seluruh sekolah dari laptop atau HP mana pun | [`aplikasi/`](aplikasi/README.md) |
+
+Versi server bisa dipasang dengan dua cara:
+
+- **Di satu komputer sekolah, gratis:** unduh **Pasang Rapor SMA** dari [halaman rilis](../../releases/latest), jalankan di komputer TU, lalu guru membukanya lewat WiFi sekolah. Aplikasi, server web, dan database ada dalam satu pemasang. Petunjuknya ada di halaman rilis itu.
+- **Di hosting:** lihat [aplikasi/README.md](aplikasi/README.md).
+
+Data bisa dipindah antara keduanya lewat menu Cadangan.
+
 ## Coba sekarang
 
 1. Unduh [`dist/aplikasi-rapor-sma.html`](dist/aplikasi-rapor-sma.html). Klik tombol unduh di halaman file itu.
@@ -34,7 +48,7 @@ Semua nama di data contoh adalah rekaan.
 
 ## Batasannya
 
-- **Data tersimpan di satu browser.** Guru perlu memakai laptop yang sama, atau memindahkan data lewat cadangan di menu Data sekolah. Versi server belum ada.
+- **Versi demo menyimpan data di satu browser.** Guru perlu memakai laptop yang sama, atau memindahkan data lewat cadangan di menu Data sekolah. Untuk dipakai seluruh sekolah, pakai versi server.
 - **Hak akses antarperan baru berupa batas tampilan.** Jangan mengandalkannya untuk data yang harus dirahasiakan antarguru.
 - **Data bisa hilang** bila data browser dihapus. Unduh cadangan secara berkala.
 - Tidak terhubung ke Dapodik atau e-Rapor. Ini bukan aplikasi resmi kementerian.
@@ -89,4 +103,6 @@ Laporan masalah dan pull request dipersilakan. Jalankan `npm run build` dan `npm
 
 ## Lisensi
 
-[MIT](LICENSE). Boleh dipakai, diubah, dan dibagikan. Pustaka yang ikut dibundel tercantum di [PUSTAKA.md](PUSTAKA.md).
+Versi demo: [MIT](LICENSE). Boleh dipakai, diubah, dan dibagikan. Pustaka yang ikut dibundel tercantum di [PUSTAKA.md](PUSTAKA.md).
+
+Versi server (`aplikasi/` dan `paket-windows/`): [AGPL-3.0](aplikasi/LICENSE) atau versi sesudahnya. Siapa pun boleh memakai, mengubah, dan memasangnya. Pihak yang menjalankan versi ubahan untuk orang lain wajib menyediakan kode sumbernya.

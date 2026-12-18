@@ -1,0 +1,36 @@
+# Aplikasi rapor dan databasenya, untuk mencoba di satu komputer.
+#   docker compose up -d --build
+# Halaman pemasangan: host database "db", nama database "rapor", pengguna "rapor", kata sandi di bawah.
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: rapor
+      MARIADB_USER: rapor
+      MARIADB_PASSWORD: ${DB_PASSWORD:-coba-rapor-123}
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 30
+
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      # supaya alamat https dari Cloudflare Tunnel dikenali
+      PROKSI_TEPERCAYA: "*"
+    volumes:
+      - storage:/app/storage
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db:
+  storage:

@@ -1,0 +1,69 @@
+name: Installer Windows
+
+on:
+  pull_request:
+    paths: ['aplikasi/**', 'paket-windows/**', '.github/workflows/installer.yml']
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, gd, zip, fileinfo, mbstring, exif
+          tools: composer
+      - name: Pustaka aplikasi
+        working-directory: aplikasi
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+      - name: Unduh PHP dan Apache
+        run: powershell -File paket-windows\unduh.ps1
+      - name: Susun isi pemasang
+        run: powershell -File paket-windows\susun.ps1
+      - name: Buat pemasang
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path aplikasi\config\rapor.php -Pattern "'versi' => '([^']+)'").Matches[0].Groups[1].Value
+          $env:RAPOR_VERSI = $v
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y; }
+          & $iscc paket-windows\rapor.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Get-ChildItem build\keluaran | Format-Table Name, Length
+      - name: Uji pasang, pembaruan, dan pelepasan
+        timeout-minutes: 25
+        shell: pwsh
+        run: |
+          $f = (Get-ChildItem build\keluaran\*.exe)[0].FullName
+          powershell -File paket-windows\uji.ps1 -Pemasang $f
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Catatan bila gagal
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-Content "$env:RUNNER_TEMP\pasang.log" -Tail 80 -ErrorAction SilentlyContinue
+          Get-ChildItem C:\RaporSMA\data -Recurse -Include *.log -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "== $($_.FullName)"; Get-Content $_ -Tail 40 }
+      - name: Terbitkan di halaman rilis
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = (Select-String -Path aplikasi\config\rapor.php -Pattern "'versi' => '([^']+)'").Matches[0].Groups[1].Value
+          if ("v$v" -ne $env:GITHUB_REF_NAME) { Write-Error "Tag $env:GITHUB_REF_NAME tidak sama dengan versi aplikasi $v"; exit 1 }
+          $f = (Get-ChildItem build\keluaran\*.exe)[0].FullName
+          gh release create $env:GITHUB_REF_NAME $f --title "Rapor SMA $v" --notes-file paket-windows\CATATAN-RILIS.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pemasang-windows
+          path: build/keluaran/*.exe
+          retention-days: 30

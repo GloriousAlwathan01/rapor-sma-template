@@ -1,0 +1,13 @@
+@extends('aplikasi')
+@section('judul', 'Guru dan akun')
+@section('isi')
+<div class="kepala"><div><h1>Guru dan akun</h1><p class="sub">{{ $akun->total() }} akun</p></div><form class="saring" method="get" role="search"><label>Cari nama<input name="cari" value="{{ $cari }}"></label><button>Cari</button><a class="tombol utama" href="/akun/baru">Tambah akun</a></form></div>
+@if($s = session('sandiBaru'))<section class="kartu rapat"><h2>Kata sandi awal untuk {{ $s['nama'] }}</h2><p>Nama pengguna: <b>{{ $s['nama_pengguna'] }}</b></p><div class="deret"><span class="sandiBaru">{{ $s['sandi'] }}</span><button type="button" data-salin="{{ $s['sandi'] }}">Salin</button></div><p class="sub">Hanya tampil sekali. Berikan langsung ke orangnya. Saat pertama masuk, sandi ini wajib diganti.</p></section>@endif
+@if($d = session('daftarSandi'))<section class="kartu"><h2>{{ count($d) }} akun dibuat</h2><p class="sub">Kata sandi awal hanya tampil sekali. Salin sekarang, lalu bagikan langsung ke tiap guru.</p><div class="gulir"><table><thead><tr><th>Nama</th><th>Nama pengguna</th><th>Kata sandi awal</th></tr></thead><tbody>@foreach($d as $x)<tr><td>{{ $x['nama'] }}</td><td>{{ $x['nama_pengguna'] }}</td><td><code>{{ $x['sandi'] }}</code></td></tr>@endforeach</tbody></table></div><button type="button" data-salin="{{ collect($d)->map(fn ($x) => implode("\t", $x))->implode("\n") }}">Salin daftar</button></section>@endif
+<form class="kartu lipat" method="post" action="/impor/guru" enctype="multipart/form-data">@csrf<h2>Impor guru dari Excel</h2><div class="deret"><input type="file" name="file" accept=".xlsx" required aria-label="File Excel guru"><button>Periksa file</button><a class="tombol" href="/format/guru">Unduh format</a></div></form>
+<section class="kartu"><div class="gulir" style="margin-top:-12px"><table><thead><tr><th>Nama</th><th>Nama pengguna</th><th>Hak</th><th>Terakhir masuk</th><th></th></tr></thead><tbody>
+@foreach($akun as $p)<tr><td><span class="orang"><x-wajah :p="$p" /><span><a href="/akun/{{ $p->id }}">{{ $p->nama }}</a>@unless($p->aktif)<small><span class="lencana merah">Nonaktif</span></small>@endunless</span></span></td><td>{{ $p->nama_pengguna }}</td><td>{{ implode(', ', array_filter([$p->admin ? 'Admin' : '', $p->pemantau ? 'Kepala sekolah' : ''])) ?: 'Guru' }}</td><td>{{ $p->terakhir_masuk?->translatedFormat('j M Y, H.i') ?? 'Belum pernah' }}</td>
+<td>@unless($p->is(auth()->user()))<form method="post" action="/akun/{{ $p->id }}/sandi">@csrf<button data-tanya="Atur ulang kata sandi {{ $p->nama }}? Kata sandi lamanya tidak berlaku lagi.">Atur ulang sandi</button></form>@endunless</td></tr>@endforeach
+</tbody></table></div></section>
+<x-halaman :d="$akun" />
+@endsection

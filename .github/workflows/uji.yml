@@ -1,0 +1,62 @@
+name: Uji
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aplikasi
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_DATABASE: rapor
+          MARIADB_USER: rapor
+          MARIADB_PASSWORD: rapor
+          MARIADB_RANDOM_ROOT_PASSWORD: 'yes'
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, pdo_sqlite
+      - run: composer install --no-interaction --prefer-dist
+      - name: Uji dengan SQLite
+        run: php vendor/bin/phpunit
+        env:
+          UJI_MYSQL_HOST: 127.0.0.1
+          UJI_MYSQL_DATABASE: rapor
+          UJI_MYSQL_USERNAME: rapor
+          UJI_MYSQL_PASSWORD: rapor
+      - name: Uji dengan MariaDB
+        run: php vendor/bin/phpunit
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_DATABASE: rapor
+          DB_USERNAME: rapor
+          DB_PASSWORD: rapor
+
+  prototipe:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - run: CHROME_PATH=$(which google-chrome) npm test

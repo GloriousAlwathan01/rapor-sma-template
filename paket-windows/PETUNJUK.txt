@@ -1,0 +1,28 @@
+RAPOR SMA, PAKET GRATIS UNTUK SATU KOMPUTER SEKOLAH
+
+Membuka aplikasi
+- Di komputer ini: buka pintasan "Rapor SMA" di desktop.
+- Dari laptop atau HP guru: masuk sebagai admin, lalu lihat "Alamat untuk guru lain"
+  di Dashboard, misalnya http://192.168.1.7. Perangkatnya harus tersambung ke WiFi
+  atau jaringan sekolah yang sama, dan komputer ini harus menyala.
+
+Pertama kali
+- Buka pintasan "Rapor SMA" di komputer ini, lalu isi nama sekolah dan akun admin.
+
+Cadangan
+- Dibuat otomatis setiap hari pukul 13.00 dan setiap kali komputer dinyalakan.
+- Ada di menu Cadangan (khusus admin) dan di folder data\storage\app\cadangan.
+- Unduh atau salin cadangan ke flashdisk secara berkala. Bila komputer rusak,
+  pasang lagi di komputer lain, lalu pulihkan dari menu Cadangan.
+
+Pembaruan
+- Jalankan pemasang versi baru. Data tetap ada, dan dicadangkan dulu sebelum diperbarui.
+
+Pindah ke hosting
+- Unduh cadangan dari menu Cadangan, pasang aplikasi di hosting, lalu pulihkan
+  cadangan itu di menu Cadangan pada hosting. Begitu juga sebaliknya.
+
+Bila tidak bisa dibuka
+- Pastikan komputer ini menyala dan tersambung ke jaringan sekolah.
+- Buka Services di Windows, cari "Rapor SMA", lalu pastikan statusnya Running.
+- Catatan galat ada di folder data: apache-error.log, php-error.log, dan storage\logs.

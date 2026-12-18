@@ -1,0 +1,33 @@
+; Dibuat oleh pemasang Rapor SMA. Perubahan di sini hilang saat pembaruan.
+extension_dir = "@AKAR@/php/ext"
+extension=pdo_sqlite
+extension=sqlite3
+extension=mbstring
+extension=openssl
+extension=fileinfo
+extension=gd
+extension=zip
+extension=exif
+zend_extension=opcache
+
+opcache.enable=1
+opcache.enable_cli=0
+opcache.memory_consumption=128
+opcache.max_accelerated_files=20000
+opcache.validate_timestamps=1
+opcache.revalidate_freq=2
+realpath_cache_size=4096k
+
+memory_limit=512M
+max_execution_time=600
+upload_max_filesize=512M
+post_max_size=520M
+max_file_uploads=200
+date.timezone=Asia/Jakarta
+default_charset="UTF-8"
+
+expose_php=Off
+display_errors=Off
+display_startup_errors=Off
+log_errors=On
+error_log="@AKAR@/data/php-error.log"
