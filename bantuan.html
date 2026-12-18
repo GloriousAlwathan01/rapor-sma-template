@@ -1,0 +1,69 @@
+<!-- judul: Bantuan | ringkas: Hak akses di RAPORA, lupa kata sandi, RAPORA tidak bisa dibuka dari HP atau laptop guru, batasan aplikasi, dan cara melaporkan masalah. -->
+<h1>Bantuan</h1>
+
+<h2>Akun dan hak akses</h2>
+<div class="tabel"><table>
+<thead><tr><th>Hak</th><th>Yang bisa dibuka</th></tr></thead>
+<tbody>
+<tr><td>Admin</td><td>Semua kelas, data sekolah, akun, tampilan, cadangan, dan catatan perubahan</td></tr>
+<tr><td>Kepala sekolah</td><td>Semua kelas, hanya melihat</td></tr>
+<tr><td>Wali kelas</td><td>Seluruh isi kelas yang diwalikan</td></tr>
+<tr><td>Guru mapel</td><td>Hanya mapel yang diajar di setiap kelas</td></tr>
+</tbody></table></div>
+<p>Satu akun bisa sekaligus wali kelas dan guru mapel. Hak diperiksa di server untuk setiap halaman, jadi guru tidak bisa membuka kelas lain walau mengetik alamatnya sendiri.</p>
+<ul>
+<li>Setelah 5 kali salah kata sandi, percobaan untuk akun itu dari jaringan yang sama berhenti 5 menit.</li>
+<li>Sesi berakhir setelah 30 menit tanpa aktivitas. Isian yang belum terkirim tetap aman dan dikirim setelah masuk lagi.</li>
+<li>Mengganti atau mengatur ulang kata sandi mengeluarkan akun itu dari perangkat lain.</li>
+<li>Foto profil dan kata sandi sendiri diganti di <b>Profil saya</b>.</li>
+</ul>
+
+<h2>Lupa kata sandi</h2>
+<h3>Guru</h3>
+<p>Minta admin membuka <b>Guru dan akun</b>, memilih akun guru itu, lalu <b>Atur ulang sandi</b>. Kata sandi baru tampil sekali dan wajib diganti saat masuk.</p>
+<h3>Admin</h3>
+<ol class="urut">
+<li>Buat file teks <code>pulihkan-admin.txt</code> berisi kode buatan sendiri, minimal 12 karakter. Letakkan di <code>C:\RaporSMA\data\storage\app\</code> untuk komputer Windows, atau di <code>storage/app/</code> lewat pengelola file hosting.</li>
+<li>Buka alamat RAPORA ditambah <code>/pulihkan</code>, misalnya <code>http://localhost/pulihkan</code>, lalu ketik kode itu.</li>
+<li>Atur kata sandi baru. File kodenya dihapus otomatis setelah berhasil.</li>
+</ol>
+<p>Di hosting dengan terminal, cukup jalankan <code>php artisan rapor:sandi nama.pengguna</code>.</p>
+
+<h2>Guru tidak bisa membuka RAPORA</h2>
+<p>Untuk pemasangan di komputer Windows, periksa berurutan:</p>
+<ol class="urut">
+<li><b>Komputer RAPORA menyala</b> dan tersambung ke jaringan sekolah.</li>
+<li><b>Laptop atau HP guru tersambung ke WiFi sekolah yang sama</b>, bukan data seluler atau WiFi tamu yang dipisah dari jaringan utama.</li>
+<li><b>Alamatnya masih sama.</b> Lihat lagi kartu Alamat untuk guru lain di Dashboard admin. Alamat bisa berubah setelah komputer atau router dinyalakan ulang.</li>
+<li><b>Layanannya berjalan.</b> Di komputer RAPORA, buka Services di Windows, cari RAPORA, lalu pastikan statusnya Running. Bila tidak, pilih Start.</li>
+<li><b>Bisa dibuka di komputer itu sendiri</b> lewat pintasan RAPORA. Bila di sana pun tidak terbuka, lihat catatan galat di <code>C:\RaporSMA\data</code>: <code>apache-error.log</code>, <code>php-error.log</code>, dan folder <code>storage\logs</code>.</li>
+</ol>
+<p>Bila semua sudah benar tapi tetap tidak bisa, jalankan lagi pemasang versi yang sama. Data tidak hilang, dan pengaturan layanan serta firewall dibuat ulang.</p>
+
+<h2>Pertanyaan umum</h2>
+<h3>Berapa biayanya?</h3>
+<p>Aplikasinya gratis untuk dipasang sendiri di satu komputer sekolah. Bila sekolah ingin hosting dan domain disiapkan serta diurus, atau ingin tambahan fitur, tersedia paket berbayar mulai Rp1.000.000. Harga akhirnya tergantung kebutuhan sekolah dan fitur yang diminta. <a href="index.html#paket">Lihat paket</a>.</p>
+<h3>Apakah butuh internet?</h3>
+<p>Pemasangan di komputer Windows tidak butuh internet. Guru cukup tersambung ke WiFi sekolah. Pemasangan di hosting butuh internet karena dibuka lewat domain.</p>
+<h3>Apakah terhubung ke Dapodik atau e-Rapor kementerian?</h3>
+<p>Tidak. Daftar murid dari Dapodik bisa diimpor lewat Excel, tapi RAPORA tidak mengirim data ke mana pun.</p>
+<h3>Bisa dipakai untuk SMP?</h3>
+<p>Belum. Saat ini RAPORA untuk SMA kelas X, XI, dan XII.</p>
+<h3>Apa beda demo dan versi server?</h3>
+<p><a href="demo/">Demo</a> adalah satu file HTML yang menyimpan datanya di browser yang membukanya, cocok untuk melihat alur. Guru lain tidak bisa ikut mengisi, dan datanya hilang bila data browser dihapus. Untuk dipakai sekolah, pakai versi server di komputer Windows atau hosting.</p>
+<h3>Siapa yang bisa melihat data murid?</h3>
+<p>Hanya akun di sekolah itu, sesuai haknya. Pada pemasangan di komputer Windows, datanya tidak keluar dari komputer sekolah.</p>
+
+<h2>Batasan</h2>
+<ul>
+<li>Versi {{versi}} masih dalam uji coba. Hasil cetaknya belum diperiksa bagian kurikulum.</li>
+<li>Periksa format, tujuan pembelajaran, dan batas nilai dengan kurikulum sekolah sebelum dipakai.</li>
+<li>RAPORA bukan aplikasi resmi kementerian.</li>
+</ul>
+
+<h2>Melaporkan masalah</h2>
+<p>Laporkan lewat <a href="{{sumber}}/issues">GitHub Issues</a>. Sebutkan versi RAPORA (ada di bagian bawah setiap halaman), cara memasang, langkah sampai masalahnya muncul, dan pesan galatnya.</p>
+<div class="kotak bahaya"><b>Jangan pernah mengirim data murid asli</b>, termasuk di tangkapan layar, berkas cadangan, dan hasil cetak. Coba ulangi masalahnya dengan data contoh, atau tutup nama dan nomor induk di tangkapan layar.</div>
+
+<h2>Lisensi</h2>
+<p>Versi server (folder <code>aplikasi</code> dan <code>paket-windows</code>) berlisensi <a href="{{sumber}}/blob/main/aplikasi/LICENSE">AGPL-3.0</a> atau versi sesudahnya. Siapa pun boleh memakai, mengubah, dan memasangnya. Pihak yang menjalankan versi ubahan untuk orang lain wajib menyediakan kode sumbernya. Versi demo berlisensi <a href="{{sumber}}/blob/main/LICENSE">MIT</a>.</p>
