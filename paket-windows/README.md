@@ -30,6 +30,7 @@ $env:RAPOR_VERSI = '0.7.0'; & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" pak
 |---|---|
 | `rapor.iss` | Naskah Inno Setup |
 | `siapkan.php` | Menulis `php.ini` dan `httpd.conf` sesuai folder pemasangan, lalu memilih port 80 atau 8080 |
+| `ikon.ico` | Ikon pintasan dan pemasang Rapor SMA |
 | `layanan.cmd` | Memasang dan melepas layanan, aturan firewall, dan jadwal cadangan |
 | `unduh.ps1`, `susun.ps1` | Menyiapkan isi pemasang |
 | `uji.ps1` | Uji di GitHub Actions |

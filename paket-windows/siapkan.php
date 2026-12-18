@@ -30,5 +30,5 @@ $ganti = fn (string $templat) => strtr(file_get_contents(__DIR__."/$templat"), [
 ))]);
 file_put_contents("$akar/php/php.ini", $ganti('php.ini.templat'));
 file_put_contents("$akar/apache/conf/httpd.conf", $ganti('httpd.conf.templat'));
-file_put_contents("$akar/Buka Rapor SMA.url", "[InternetShortcut]\r\nURL=http://localhost".($port === 80 ? '' : ":$port")."/\r\n");
+file_put_contents("$akar/Buka Rapor SMA.url", "[InternetShortcut]\r\nURL=http://localhost".($port === 80 ? '' : ":$port")."/\r\nIconFile=".str_replace('/', '\\', "$akar/paket/ikon.ico")."\r\nIconIndex=0\r\n");
 echo "Port $port\n";
