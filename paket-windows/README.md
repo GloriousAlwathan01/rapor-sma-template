@@ -15,6 +15,8 @@ Semua yang berubah ada di folder `data` di samping folder `app`: `.env`, databas
 
 Dibuat otomatis oleh `.github/workflows/installer.yml` di Windows GitHub Actions, sekaligus diuji: memasang, menyelesaikan pemasangan lewat halaman web, mengisi data contoh, membuat cadangan, memperbarui di atasnya, lalu melepas. Hasilnya bisa diunduh dari halaman Actions, bagian Artifacts.
 
+**Menerbitkan versi baru:** naikkan `versi` di `aplikasi/config/rapor.php`, lalu buat rilis baru di halaman Releases GitHub dengan tag `v` diikuti versinya, misalnya `v0.7.0`. Alur kerja ini membuat pemasangnya, mengujinya, lalu menempelkannya ke rilis itu. Bila catatan rilis dikosongkan, isinya diambil dari `CATATAN-RILIS.md`.
+
 Untuk membuat sendiri di Windows: pasang Inno Setup 6 dan PHP 8.4 dengan Composer, lalu dari folder utama repo:
 
 ```powershell
