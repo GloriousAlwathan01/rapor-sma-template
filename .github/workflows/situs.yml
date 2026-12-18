@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Rakit situs
         run: python3 situs/rakit.py _site
       - name: Periksa tautan di dalam situs
@@ -36,7 +36,7 @@ jobs:
                   if not (p.exists() or (p / 'index.html').exists()): salah.append(f'{f.name}: {t}')
           print('\n'.join(salah) or 'Semua tautan ditemukan'); sys.exit(1 if salah else 0)
           PY
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request'
         with:
           path: _site
@@ -53,4 +53,4 @@ jobs:
       url: ${{ steps.terbit.outputs.page_url }}
     steps:
       - id: terbit
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

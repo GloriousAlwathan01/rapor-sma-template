@@ -18,7 +18,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
@@ -69,7 +69,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { gh release create $tag --title "RAPORA $v" --notes-file paket-windows\CATATAN-RILIS.md }
           elseif (-not (gh release view $tag --json body --jq .body)) { gh release edit $tag --notes-file paket-windows\CATATAN-RILIS.md }
           gh release upload $tag $f --clobber
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: pemasang-windows
           path: build/keluaran/*.exe
