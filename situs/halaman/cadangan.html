@@ -1,0 +1,46 @@
+<!-- judul: Cadangan dan pembaruan | ringkas: Cara RAPORA mencadangkan data setiap hari, membuat dan memulihkan cadangan, memindahkan data antara komputer sekolah dan hosting, dan memperbarui ke versi baru. -->
+<h1>Cadangan dan pembaruan</h1>
+<p class="pengantar">Satu berkas cadangan berisi seluruh data: sekolah, akun, kelas, murid, nilai, rapor, dan foto. Berkas yang sama dipakai untuk memulihkan data dan untuk pindah tempat pemasangan.</p>
+
+<h2>Cadangan otomatis</h2>
+<div class="tabel"><table>
+<thead><tr><th>Pemasangan</th><th>Kapan dibuat</th><th>Disimpan</th></tr></thead>
+<tbody>
+<tr><td>Komputer Windows</td><td>Setiap hari pukul 13.00, setiap komputer dinyalakan, dan sebelum setiap pembaruan</td><td>30 terakhir, di <code>C:\RaporSMA\data\storage\app\cadangan</code></td></tr>
+<tr><td>Hosting</td><td>Setiap hari pukul 13.00, bila cron <code>schedule:run</code> sudah dipasang</td><td>30 terakhir, di <code>storage/app/cadangan</code></td></tr>
+</tbody></table></div>
+<div class="kotak awas"><b>Simpan juga di tempat lain.</b> Cadangan di komputer yang sama ikut hilang bila komputernya rusak atau dicuri. Unduh cadangan dari menu Cadangan, lalu simpan di flashdisk atau drive sekolah, misalnya setiap pekan dan setelah rapor dikunci.</div>
+
+<h2>Membuat dan mengunduh</h2>
+<p>Admin membuka menu <b>Cadangan</b>, lalu menekan <b>Buat cadangan sekarang</b>. Semua cadangan tersimpan tampil di daftar dan bisa diunduh. Namanya memuat tanggal dan jam, misalnya <code>Cadangan rapor 2026-12-18 130000.jsonl.gz</code>.</p>
+<figure><img src="gambar/cadangan.webp" alt="Halaman Cadangan dengan tombol Buat cadangan sekarang dan bagian Pulihkan dari cadangan" width="1280" height="800" loading="lazy"></figure>
+<div class="kotak bahaya"><b>Isi cadangan adalah data pribadi murid.</b> Jangan dikirim lewat grup percakapan, jangan diunggah ke tempat umum, dan jangan dilampirkan saat melaporkan masalah.</div>
+
+<h2>Memulihkan</h2>
+<ol class="urut">
+<li>Di menu <b>Cadangan</b>, bagian <b>Pulihkan dari cadangan</b>, pilih berkas <code>.jsonl.gz</code>.</li>
+<li>Ketik <code>GANTI SEMUA DATA</code> sebagai tanda setuju, lalu tekan <b>Pulihkan</b>.</li>
+</ol>
+<p>Seluruh data sekarang diganti dengan isi cadangan, termasuk akun dan kata sandi. Isi sebelumnya dicadangkan dulu secara otomatis. Pemulihan berjalan dalam satu langkah utuh: bila berkasnya rusak atau terputus di tengah jalan, data lama tetap utuh.</p>
+
+<h2>Pindah ke hosting atau sebaliknya</h2>
+<p>Bentuk cadangannya sama di komputer Windows dan di hosting.</p>
+<ol class="urut">
+<li>Di tempat lama, buat dan unduh cadangan.</li>
+<li>Pasang RAPORA di tempat baru. Isi pemasangannya dengan nama sekolah dan akun admin sementara.</li>
+<li>Masuk sebagai admin di tempat baru, lalu pulihkan cadangan tadi. Setelah itu, masuk dengan akun dari tempat lama.</li>
+</ol>
+
+<h2>Lewat terminal</h2>
+<p>Di hosting yang menyediakan terminal:</p>
+<pre><code>php artisan rapor:cadangan                      # buat cadangan sekarang
+php artisan rapor:pulihkan "Cadangan rapor ....jsonl.gz"</code></pre>
+<p>Data dari versi demo dipindah dengan <code>php artisan rapor:pindah cadangan.json</code>, memakai cadangan yang diunduh dari menu Data sekolah di demo. Kata sandi tidak ikut, jadi setiap akun mendapat kata sandi awal baru.</p>
+
+<h2>Memperbarui ke versi baru</h2>
+<p>Versi baru diumumkan di <a href="{{unduh}}">halaman rilis</a> bersama catatan perubahannya.</p>
+<ul>
+<li><b>Komputer Windows:</b> unduh pemasang versi baru, lalu jalankan di komputer yang sama. Data dicadangkan dulu dan tetap ada. Tidak perlu mencopot versi lama.</li>
+<li><b>Hosting:</b> buat cadangan, ganti berkas program dengan versi baru (kecuali <code>.env</code> dan folder <code>storage</code>), lalu jalankan <code>php artisan migrate --force</code> di terminal hosting supaya susunan database ikut diperbarui.</li>
+</ul>
+<p>Pembaruan tidak mengubah rapor yang sudah dikunci.</p>

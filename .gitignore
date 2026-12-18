@@ -15,3 +15,4 @@ Cadangan rapor*.json
 
 # file uji rekaan, bukan data murid asli
 !/aplikasi/tests/acuan/gaya-dapodik.xlsx
+_site/

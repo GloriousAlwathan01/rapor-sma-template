@@ -1,0 +1,56 @@
+name: situs
+
+on:
+  push:
+    branches: [main]
+    paths: ['situs/**', 'dist/**', 'aplikasi/config/rapor.php', 'aplikasi/public/rapora-180.png', '.github/workflows/situs.yml']
+  pull_request:
+    paths: ['situs/**', '.github/workflows/situs.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: situs
+  cancel-in-progress: true
+
+jobs:
+  rakit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rakit situs
+        run: python3 situs/rakit.py _site
+      - name: Periksa tautan di dalam situs
+        run: |
+          python3 - <<'PY'
+          import re, pathlib, sys
+          akar = pathlib.Path('_site'); salah = []
+          for f in akar.glob('*.html'):
+              for t in re.findall(r'(?:href|src)="([^"]*)"', f.read_text()):
+                  t = t.split('#')[0]
+                  if not t or ':' in t or t.startswith('/'): continue
+                  p = (f.parent / t)
+                  if not (p.exists() or (p / 'index.html').exists()): salah.append(f'{f.name}: {t}')
+          print('\n'.join(salah) or 'Semua tautan ditemukan'); sys.exit(1 if salah else 0)
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: _site
+
+  terbitkan:
+    if: github.event_name != 'pull_request'
+    needs: rakit
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.terbit.outputs.page_url }}
+    steps:
+      - id: terbit
+        uses: actions/deploy-pages@v4

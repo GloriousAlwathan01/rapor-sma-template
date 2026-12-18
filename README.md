@@ -2,6 +2,8 @@
 
 **Smart Academic Reporting System.** Aplikasi rapor SMA sumber terbuka untuk Kurikulum Merdeka dan Kurikulum 2013 (Kurtilas), kelas 10, 11, dan 12. Guru mengisi nilai, deskripsinya ditulis otomatis, lalu rapor dicetak ke PDF atau Excel. Aplikasinya satu file HTML dan jalan tanpa internet.
 
+Panduan lengkap: **https://gloriousalwathan01.github.io/rapor-sma-template/**
+
 ![Dashboard admin](gambar/dashboard.png)
 
 ![Pengisian rapor murid](gambar/rapor-murid.png)

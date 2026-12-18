@@ -1,0 +1,83 @@
+<!-- judul: Memasang | ringkas: Cara memasang RAPORA di satu komputer Windows sekolah secara gratis, di hosting dengan domain sendiri, atau mencobanya dengan Docker. -->
+<h1>Memasang RAPORA</h1>
+<p class="pengantar">Pilih satu cara. Fiturnya sama, dan datanya bisa dipindah dari satu cara ke cara lain kapan saja lewat menu Cadangan.</p>
+
+<div class="tabel"><table>
+<thead><tr><th>Cara</th><th>Cocok untuk</th><th>Yang dibutuhkan</th></tr></thead>
+<tbody>
+<tr><td><a href="#di-satu-komputer-windows">Satu komputer Windows</a></td><td>Sekolah tanpa hosting. Guru mengisi di sekolah lewat WiFi</td><td>Satu komputer Windows 10 atau 11 64-bit yang menyala saat jam sekolah</td></tr>
+<tr><td><a href="#di-hosting">Hosting</a></td><td>Guru mengisi dari mana saja lewat internet</td><td>Hosting PHP 8.3, MySQL atau MariaDB, domain, dan HTTPS</td></tr>
+<tr><td><a href="#mencoba-dengan-docker">Docker</a></td><td>Mencoba di laptop sebelum memutuskan</td><td>Docker Desktop</td></tr>
+</tbody></table></div>
+
+<p>Hanya ingin melihat alurnya? Buka <a href="demo/">demo</a>. Demo berjalan di browser saja dan menyimpan datanya di browser itu, jadi tidak perlu dipasang.</p>
+
+<h2>Di satu komputer Windows</h2>
+<p>Satu pemasang berisi semua yang dibutuhkan: aplikasi, server web Apache, PHP, dan database. Tidak perlu internet setelah terpasang.</p>
+<h3>Syarat</h3>
+<ul>
+<li>Windows 10 atau 11, 64-bit. Pakai komputer yang biasa menyala selama jam sekolah, misalnya komputer TU.</li>
+<li>Ruang kosong minimal 1 GB untuk program, foto murid, dan cadangan.</li>
+<li>Tersambung ke WiFi atau jaringan kabel sekolah, supaya guru lain bisa membukanya.</li>
+</ul>
+<h3>Langkah</h3>
+<ol class="urut">
+<li><b>Unduh pemasang.</b> Buka <a href="{{unduh}}">halaman rilis terbaru</a>, lalu unduh berkas <b>Pasang RAPORA {{versi}}.exe</b> di bagian Assets.</li>
+<li><b>Jalankan pemasang.</b> Bila Windows menampilkan peringatan SmartScreen, pilih <span class="menu-jalan">More info</span>, lalu <span class="menu-jalan">Run anyway</span>. Peringatan itu muncul karena pemasangnya belum bertanda tangan digital.</li>
+<li><b>Ikuti langkahnya.</b> Folder bawaannya <code>C:\RaporSMA</code>. Bila ingin mengganti, pilih folder yang namanya tanpa spasi.</li>
+<li><b>Buka pintasan RAPORA</b> di desktop. Browser terbuka di halaman pemasangan.</li>
+<li><b>Isi nama sekolah dan akun admin.</b> Di komputer ini tidak perlu kode pemasangan. Catat nama pengguna dan kata sandi admin di tempat aman.</li>
+</ol>
+<p>Setelah itu RAPORA menyala sendiri setiap komputer dinyalakan, sebagai layanan Windows bernama RAPORA. Tidak perlu membuka apa pun dulu.</p>
+
+<h3>Membuka dari laptop atau HP guru</h3>
+<p>Masuk sebagai admin. Di Dashboard ada kartu <b>Alamat untuk guru lain</b>, misalnya <code>http://192.168.1.7</code>. Bagikan alamat itu ke guru. Mereka membukanya di browser laptop atau HP yang tersambung ke WiFi sekolah yang sama.</p>
+<div class="kotak info"><b>Alamatnya berubah?</b> Alamat itu diberikan router setiap komputer menyala dan bisa berganti. Minta pengelola jaringan sekolah memberi komputer ini alamat tetap (DHCP reservation), supaya guru cukup menyimpan satu alamat.</div>
+<p>Pemasang otomatis membuka akses dari jaringan lokal di Windows Firewall. Akses dari internet tetap tertutup. Bila port 80 sudah dipakai program lain, RAPORA memakai port lain, misalnya <code>:8080</code>, dan alamat di Dashboard sudah memuatnya.</p>
+
+<h3>Yang terpasang</h3>
+<div class="tabel"><table>
+<thead><tr><th>Lokasi</th><th>Isi</th></tr></thead>
+<tbody>
+<tr><td><code>C:\RaporSMA\app</code>, <code>php</code>, <code>apache</code></td><td>Program. Diganti setiap pembaruan</td></tr>
+<tr><td><code>C:\RaporSMA\data</code></td><td>Database, foto, cadangan, dan catatan galat. Tidak pernah dihapus pemasang, juga saat RAPORA dicopot</td></tr>
+<tr><td>Task Scheduler</td><td>Cadangan otomatis setiap pukul 13.00 dan setiap komputer dinyalakan</td></tr>
+</tbody></table></div>
+
+<h3>Memperbarui</h3>
+<p>Unduh pemasang versi baru, lalu jalankan di komputer yang sama. Data tetap ada dan dicadangkan dulu sebelum diperbarui. Bila cadangan itu gagal dibuat, pembaruan dibatalkan dan versi lama tetap jalan.</p>
+
+<h3>Mencopot</h3>
+<p>Buka <span class="menu-jalan">Settings, Apps</span>, cari RAPORA, lalu pilih Uninstall. Folder <code>data</code> sengaja ditinggalkan. Hapus sendiri bila datanya memang tidak diperlukan lagi, setelah cadangannya disalin.</p>
+
+<h2>Di hosting</h2>
+<p>Untuk dibuka guru dari rumah. Satu sekolah memakai satu pemasangan dan satu database.</p>
+<h3>Syarat</h3>
+<ul>
+<li>PHP 8.3 atau lebih baru, dengan ekstensi pdo_mysql, mbstring, openssl, fileinfo, ctype, dom, tokenizer, gd, zip, xmlreader, dan simplexml. Hampir semua hosting cPanel sudah menyediakannya.</li>
+<li>MySQL 8 atau MariaDB 10.6 ke atas.</li>
+<li>Domain atau subdomain, misalnya <code>rapor.namasekolah.sch.id</code>, dengan HTTPS.</li>
+<li>Composer di laptop, hanya untuk mengunduh pustaka sebelum diunggah.</li>
+</ul>
+<h3>Langkah</h3>
+<ol class="urut">
+<li><b>Siapkan berkasnya di laptop.</b> Unduh kode sumber dari <a href="{{sumber}}">GitHub</a>, lalu jalankan <code>composer install --no-dev --optimize-autoloader</code> di folder <code>aplikasi</code>.</li>
+<li><b>Unggah seluruh isi folder <code>aplikasi</code></b>, termasuk <code>vendor</code>. Jangan unggah file <code>.env</code> dari laptop.</li>
+<li><b>Arahkan domain ke folder <code>public</code>.</b> Bila panel hosting tidak bisa mengaturnya, taruh isi folder di folder utama domain. File <code>.htaccess</code> yang disertakan mengarahkan ke <code>public</code> dan menutup file lain. Ini berlaku di Apache dan LiteSpeed. Di Nginx, domain harus diarahkan ke <code>public</code>.</li>
+<li><b>Nyalakan HTTPS</b> di panel hosting sebelum memasang, karena kata sandi dikirim lewat halaman pemasangan.</li>
+<li><b>Buat database kosong</b> beserta penggunanya di panel hosting.</li>
+<li><b>Buka alamat domain.</b> Halaman pemasangan meminta kode dari file <code>storage/app/kode-pasang.txt</code> (buka lewat pengelola file hosting), isian database, nama sekolah, dan akun admin.</li>
+<li><b>Jadwalkan cadangan harian.</b> Tambahkan cron setiap menit di panel hosting: <code>php /lokasi/aplikasi/artisan schedule:run</code>.</li>
+</ol>
+<p>Setelah berhasil, halaman pemasangan tertutup selama file <code>storage/app/terpasang</code> ada.</p>
+<div class="kotak awas"><b>Jangan memakai alamat tanpa HTTPS.</b> Tanpa HTTPS, kata sandi guru dan data murid bisa dibaca orang lain di jaringan yang sama.</div>
+
+<h2>Mencoba dengan Docker</h2>
+<p>Untuk mencoba versi server di laptop. Butuh Docker Desktop di Windows atau Mac, atau Docker Engine di Linux.</p>
+<pre><code>cd aplikasi
+docker compose up -d --build
+docker compose exec app cat storage/app/kode-pasang.txt</code></pre>
+<p>Buka <code>http://localhost:8000</code>, masukkan kode tadi, lalu isi database dengan host <code>db</code>, nama database <code>rapor</code>, pengguna <code>rapor</code>, dan kata sandi <code>coba-rapor-123</code>. Untuk mengisi data contoh tanpa menghapus akun admin:</p>
+<pre><code>docker compose exec app php artisan rapor:contoh --sandi=coba12345</code></pre>
+<p>Data tersimpan di volume Docker, jadi tetap ada saat kontainer dimatikan dengan <code>docker compose down</code>. Perintah <code>docker compose down -v</code> menghapus semuanya.</p>
+<div class="kotak awas"><b>Hanya untuk mencoba.</b> Server bawaan di kontainer ini cukup untuk beberapa guru, bukan untuk seluruh sekolah. Bila membukanya ke internet lewat tunnel, pakai data contoh saja.</div>
