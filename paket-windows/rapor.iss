@@ -27,7 +27,8 @@ WizardStyle=modern
 CloseApplications=no
 RestartIfNeededByRun=no
 UninstallDisplayName=Rapor SMA
-UninstallDisplayIcon={app}\apache\bin\httpd.exe
+SetupIconFile=ikon.ico
+UninstallDisplayIcon={app}\paket\ikon.ico
 LicenseFile=..\build\LISENSI.txt
 SetupLogging=yes
 
@@ -56,12 +57,13 @@ Source: "..\build\apache\*"; DestDir: "{app}\apache"; Flags: ignoreversion recur
 Source: "siapkan.php"; DestDir: "{app}\paket"; Flags: ignoreversion
 Source: "*.templat"; DestDir: "{app}\paket"; Flags: ignoreversion
 Source: "layanan.cmd"; DestDir: "{app}\paket"; Flags: ignoreversion
+Source: "ikon.ico"; DestDir: "{app}\paket"; Flags: ignoreversion
 Source: "PETUNJUK.txt"; DestDir: "{app}"; Flags: ignoreversion isreadme
 Source: "..\build\vc_redist.x64.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall
 
 [Icons]
-Name: "{autodesktop}\Rapor SMA"; Filename: "{app}\Buka Rapor SMA.url"
-Name: "{autoprograms}\Rapor SMA\Buka Rapor SMA"; Filename: "{app}\Buka Rapor SMA.url"
+Name: "{autodesktop}\Rapor SMA"; Filename: "{app}\Buka Rapor SMA.url"; IconFilename: "{app}\paket\ikon.ico"
+Name: "{autoprograms}\Rapor SMA\Buka Rapor SMA"; Filename: "{app}\Buka Rapor SMA.url"; IconFilename: "{app}\paket\ikon.ico"
 Name: "{autoprograms}\Rapor SMA\Folder cadangan"; Filename: "{app}\data\storage\app\cadangan"
 Name: "{autoprograms}\Rapor SMA\Petunjuk"; Filename: "{app}\PETUNJUK.txt"
 
