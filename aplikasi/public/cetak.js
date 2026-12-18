@@ -175,7 +175,7 @@ function pdfLeger(P, kertas){
 
 /* ===== Excel rapor ===== */
 async function excelRapor(daftar, kertas, satu){
-  const wb = new window.ExcelJS.Workbook(); wb.creator = 'Rapor SMA'; const pakai = new Set(['leger nilai','leger pengetahuan','leger keterampilan']);
+  const wb = new window.ExcelJS.Workbook(); wb.creator = 'RAPORA'; const pakai = new Set(['leger nilai','leger pengetahuan','leger keterampilan']);
   daftar.forEach((x,i)=>{ const b = (x.nama||'Murid').replace(/[\[\]:*?\/\\']/g,' ').trim().slice(0,26) || 'Murid'; let nm = satu||x.kosong ? b : `${i+1} ${b}`; while (pakai.has(nm.toLowerCase())) nm = nm.slice(0,28)+' 2'; pakai.add(nm.toLowerCase()); lembarRapor(wb,x.r,nm,kertas); });
   return wb;
 }
@@ -204,7 +204,7 @@ tombol.addEventListener('click', async () => {
     if (c !== 'kosong' && !pilih.length) { hasil.textContent = 'Murid ini tidak terdaftar di semester ini.'; return; }
     const nama = namaBerkas(`${apa} ${akar.dataset.berkas}${d==='leger'?'':' '+(c==='satu'?pilih[0].nama:c==='kosong'?'Template Kosong':'Satu Kelas')}`)+'.'+fmt;
     let data;
-    if (d === 'leger') { if (fmt === 'pdf') data = pdfLeger(P,kt); else { const wb = new window.ExcelJS.Workbook(); wb.creator = 'Rapor SMA'; lembarLeger(wb,P,kt); data = await wb.xlsx.writeBuffer(); } }
+    if (d === 'leger') { if (fmt === 'pdf') data = pdfLeger(P,kt); else { const wb = new window.ExcelJS.Workbook(); wb.creator = 'RAPORA'; lembarLeger(wb,P,kt); data = await wb.xlsx.writeBuffer(); } }
     else if (d === 'pelengkap') { const ids = new Set(pilih.map(x=>x.a)); data = pdfPelengkap(P, c === 'kosong' ? [null] : P.pelengkap.filter(x=>ids.has(x.a)), kt); }
     else { const daftar = c === 'kosong' ? [{nama:`Template ${P.kelas.nama}`,kosong:true,r:P.kosong}] : pilih; data = fmt === 'pdf' ? (daftar[0].r.k13 ? pdfRapor13 : pdfRapor)(daftar.map(x=>x.r),kt) : await (await excelRapor(daftar,kt,c!=='kelas')).xlsx.writeBuffer(); }
     unduh(nama, data, fmt === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); hasil.textContent = `${nama} sudah diunduh.`;

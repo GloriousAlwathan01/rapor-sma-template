@@ -89,7 +89,7 @@ function legerAspek(wb, k, murid, s, kertas, asp){
   if (murid.length) ws.addConditionalFormatting({ref:`${a}5:${z}${4+murid.length}`,rules:[{type:'expression',priority:1,formulae:[`AND(ISNUMBER(${a}5),${a}5<${aturK(k).kktp})`],style:{font:{color:{argb:'FFC8102E'},bold:true}}}]});
 }
 async function excelRapor(k, murid, s, kertas, kosong, satu){
-  const wb = new window.ExcelJS.Workbook(); wb.creator = 'Rapor SMA'; const pakai = new Set(['leger nilai','leger pengetahuan','leger keterampilan']);
+  const wb = new window.ExcelJS.Workbook(); wb.creator = 'RAPORA'; const pakai = new Set(['leger nilai','leger pengetahuan','leger keterampilan']);
   if (kosong) lembarRapor(wb, susunRapor(k,null,s), `Template ${k.nama}`.replace(/[\[\]:*?\/\\']/g,'-').slice(0,31), kertas);
   else { if (!satu) lembarLeger(wb,k,murid,s,kertas);
     murid.forEach((m,i)=>{ const b = (m.nama||'Murid').replace(/[\[\]:*?\/\\']/g,' ').trim().slice(0,26) || 'Murid'; let nm = satu ? b : `${i+1} ${b}`; while (pakai.has(nm.toLowerCase())) nm = nm.slice(0,28)+' 2'; pakai.add(nm.toLowerCase()); lembarRapor(wb,susunRapor(k,m,s),nm,kertas); }); }
@@ -118,7 +118,7 @@ function pdfPelengkap(k, murid, kertas){
 }
 
 /* ===== Leger ===== */
-async function excelLeger(k, murid, s, kertas){ const wb = new window.ExcelJS.Workbook(); wb.creator = 'Rapor SMA'; lembarLeger(wb,k,murid,s,kertas); return wb.xlsx.writeBuffer(); }
+async function excelLeger(k, murid, s, kertas){ const wb = new window.ExcelJS.Workbook(); wb.creator = 'RAPORA'; lembarLeger(wb,k,murid,s,kertas); return wb.xlsx.writeBuffer(); }
 function pdfLeger(k, murid, s, kertas){
   const doc = new window.jspdf.jsPDF({unit:'mm', orientation:'landscape', format:kertas==='f4'?[215,330]:'a4', compress:true}), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), mp = k.mapel.filter(x=>x.kel!=='pilihan'||murid.some(m=>pilihan(m,s).includes(x.id)));
   aspekK(k).forEach((asp,ia)=>{ if (ia) doc.addPage();

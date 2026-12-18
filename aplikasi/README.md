@@ -1,4 +1,6 @@
-# Aplikasi rapor, versi server
+# RAPORA, versi server
+
+Smart Academic Reporting System.
 
 Dibuat dengan Laravel 13 dan MySQL atau MariaDB. Satu sekolah memakai satu pemasangan dan satu database sendiri.
 

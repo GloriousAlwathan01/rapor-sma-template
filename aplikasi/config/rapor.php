@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'versi' => '0.7.1',
+    'versi' => '0.8.0',
     /* ada setelah pemasangan selesai; selama ada, halaman pemasangan tertutup */
     'penanda' => storage_path('app/terpasang'),
     /* dibaca lewat pengelola file hosting, supaya hanya pemilik server yang bisa memasang */

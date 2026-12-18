@@ -1,5 +1,5 @@
 /* Pengaturan bawaan sekolah. Ubah di sini supaya isian awalnya langsung cocok, atau biarkan kosong dan isi lewat menu Data sekolah. */
-const NAMA_APP = 'Rapor SMA';
+const NAMA_APP = 'RAPORA';
 const SEKOLAH_INI = {nama:'',npsn:'',alamat:'',desa:'',kec:'',kota:'',prov:''};
 /* Kepala sekolah, urut dari yang terbaru. mulai: tanggal mulai menjabat, misalnya '2026-07-01'. '' berarti sejak awal */
 const PIMPINAN0 = () => [{nama:'',nip:'',mulai:''}];
