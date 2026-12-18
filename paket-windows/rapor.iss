@@ -1,4 +1,4 @@
-; Pemasang paket gratis Rapor SMA. Dibuat oleh .github/workflows/installer.yml, lihat paket-windows/README.md.
+; Pemasang paket gratis RAPORA. Dibuat oleh .github/workflows/installer.yml, lihat paket-windows/README.md.
 #define Versi GetEnv("RAPOR_VERSI")
 #if Versi == ""
   #define Versi "0.0.0"
@@ -6,10 +6,10 @@
 
 [Setup]
 AppId={{8763737F-4E54-4ABB-B4E0-88F7626CAA97}
-AppName=Rapor SMA
+AppName=RAPORA
 AppVersion={#Versi}
-AppVerName=Rapor SMA {#Versi}
-AppPublisher=Rapor SMA
+AppVerName=RAPORA {#Versi}
+AppPublisher=RAPORA
 AppPublisherURL=https://github.com/GloriousAlwathan01/rapor-sma-template
 DefaultDirName=C:\RaporSMA
 DisableProgramGroupPage=yes
@@ -20,13 +20,13 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 OutputDir=..\build\keluaran
-OutputBaseFilename=Pasang Rapor SMA {#Versi}
+OutputBaseFilename=Pasang RAPORA {#Versi}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
 CloseApplications=no
 RestartIfNeededByRun=no
-UninstallDisplayName=Rapor SMA
+UninstallDisplayName=RAPORA
 SetupIconFile=ikon.ico
 UninstallDisplayIcon={app}\paket\ikon.ico
 LicenseFile=..\build\LISENSI.txt
@@ -36,9 +36,9 @@ SetupLogging=yes
 Name: "id"; MessagesFile: "..\build\Indonesian.isl"
 
 [Messages]
-id.WelcomeLabel2=Aplikasi rapor akan dipasang di komputer ini dan menyala sendiri setiap komputer dinyalakan. Guru lain membukanya lewat WiFi sekolah.%n%nBila sudah pernah dipasang, data rapor tetap ada dan dicadangkan dulu sebelum diperbarui.
+id.WelcomeLabel2=RAPORA, Smart Academic Reporting System, akan dipasang di komputer ini dan menyala sendiri setiap komputer dinyalakan. Guru lain membukanya lewat WiFi sekolah.%n%nBila sudah pernah dipasang, data rapor tetap ada dan dicadangkan dulu sebelum diperbarui.
 id.SelectDirLabel3=Pilih folder tanpa spasi, di diska yang jarang diformat ulang. Data rapor disimpan di subfolder "data".
-id.FinishedLabel=Aplikasi rapor sudah terpasang dan menyala. Buka pintasan "Rapor SMA" di desktop untuk mengisi nama sekolah dan akun admin.
+id.FinishedLabel=RAPORA sudah terpasang dan menyala. Buka pintasan "RAPORA" di desktop untuk mengisi nama sekolah dan akun admin.
 
 [InstallDelete]
 ; versi lama dibuang dulu supaya tidak ada berkas sisa. Folder data tidak disentuh.
@@ -46,6 +46,10 @@ Type: filesandordirs; Name: "{app}\app"
 Type: filesandordirs; Name: "{app}\php"
 Type: filesandordirs; Name: "{app}\apache"
 Type: filesandordirs; Name: "{app}\paket"
+; pintasan dari versi sebelum bernama RAPORA
+Type: files; Name: "{autodesktop}\Rapor SMA.lnk"
+Type: filesandordirs; Name: "{autoprograms}\Rapor SMA"
+Type: files; Name: "{app}\Buka Rapor SMA.url"
 
 [Dirs]
 Name: "{app}\data"; Flags: uninsneveruninstall
@@ -62,23 +66,23 @@ Source: "PETUNJUK.txt"; DestDir: "{app}"; Flags: ignoreversion isreadme
 Source: "..\build\vc_redist.x64.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall
 
 [Icons]
-Name: "{autodesktop}\Rapor SMA"; Filename: "{app}\Buka Rapor SMA.url"; IconFilename: "{app}\paket\ikon.ico"
-Name: "{autoprograms}\Rapor SMA\Buka Rapor SMA"; Filename: "{app}\Buka Rapor SMA.url"; IconFilename: "{app}\paket\ikon.ico"
-Name: "{autoprograms}\Rapor SMA\Folder cadangan"; Filename: "{app}\data\storage\app\cadangan"
-Name: "{autoprograms}\Rapor SMA\Petunjuk"; Filename: "{app}\PETUNJUK.txt"
+Name: "{autodesktop}\RAPORA"; Filename: "{app}\Buka RAPORA.url"; IconFilename: "{app}\paket\ikon.ico"
+Name: "{autoprograms}\RAPORA\Buka RAPORA"; Filename: "{app}\Buka RAPORA.url"; IconFilename: "{app}\paket\ikon.ico"
+Name: "{autoprograms}\RAPORA\Folder cadangan"; Filename: "{app}\data\storage\app\cadangan"
+Name: "{autoprograms}\RAPORA\Petunjuk"; Filename: "{app}\PETUNJUK.txt"
 
 [Run]
 Filename: "{tmp}\vc_redist.x64.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "Memasang pustaka Microsoft Visual C++..."; Flags: runhidden waituntilterminated
 Filename: "{app}\php\php.exe"; Parameters: "-n ""{app}\paket\siapkan.php"" ""{app}"""; StatusMsg: "Menyiapkan server..."; Flags: runhidden waituntilterminated
 Filename: "{app}\php\php.exe"; Parameters: """{app}\app\artisan"" rapor:windows --no-interaction"; WorkingDir: "{app}\app"; StatusMsg: "Menyiapkan database..."; Flags: runhidden waituntilterminated
 Filename: "{app}\paket\layanan.cmd"; StatusMsg: "Menyalakan aplikasi..."; Flags: runhidden waituntilterminated
-Filename: "{app}\Buka Rapor SMA.url"; Description: "Buka aplikasi rapor sekarang"; Flags: postinstall shellexec nowait skipifsilent
+Filename: "{app}\Buka RAPORA.url"; Description: "Buka RAPORA sekarang"; Flags: postinstall shellexec nowait skipifsilent
 
 [UninstallRun]
 Filename: "{app}\paket\layanan.cmd"; Parameters: "hapus"; RunOnceId: "HapusLayanan"; Flags: runhidden waituntilterminated
 
 [UninstallDelete]
-Type: files; Name: "{app}\Buka Rapor SMA.url"
+Type: files; Name: "{app}\Buka RAPORA.url"
 
 [Code]
 { Sebelum berkas diganti: hentikan layanan dan buat cadangan dengan versi yang lama. }

@@ -1,6 +1,6 @@
-# Rapor SMA
+# RAPORA
 
-Aplikasi rapor SMA sumber terbuka untuk Kurikulum Merdeka dan Kurikulum 2013 (Kurtilas), kelas 10, 11, dan 12. Guru mengisi nilai, deskripsinya ditulis otomatis, lalu rapor dicetak ke PDF atau Excel. Aplikasinya satu file HTML dan jalan tanpa internet.
+**Smart Academic Reporting System.** Aplikasi rapor SMA sumber terbuka untuk Kurikulum Merdeka dan Kurikulum 2013 (Kurtilas), kelas 10, 11, dan 12. Guru mengisi nilai, deskripsinya ditulis otomatis, lalu rapor dicetak ke PDF atau Excel. Aplikasinya satu file HTML dan jalan tanpa internet.
 
 ![Dashboard admin](gambar/dashboard.png)
 
@@ -17,7 +17,7 @@ Aplikasi rapor SMA sumber terbuka untuk Kurikulum Merdeka dan Kurikulum 2013 (Ku
 
 Versi server bisa dipasang dengan dua cara:
 
-- **Di satu komputer sekolah, gratis:** unduh **Pasang Rapor SMA** dari [halaman rilis](../../releases/latest), jalankan di komputer TU, lalu guru membukanya lewat WiFi sekolah. Aplikasi, server web, dan database ada dalam satu pemasang. Petunjuknya ada di halaman rilis itu.
+- **Di satu komputer sekolah, gratis:** unduh **Pasang RAPORA** dari [halaman rilis](../../releases/latest), jalankan di komputer TU, lalu guru membukanya lewat WiFi sekolah. Aplikasi, server web, dan database ada dalam satu pemasang. Petunjuknya ada di halaman rilis itu.
 - **Di hosting:** lihat [aplikasi/README.md](aplikasi/README.md).
 
 Data bisa dipindah antara keduanya lewat menu Cadangan.

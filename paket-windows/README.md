@@ -4,7 +4,7 @@ Pemasang untuk paket gratis: aplikasi dipasang di satu komputer sekolah dan dibu
 
 | Bagian | Isi |
 |---|---|
-| Server web | Apache 2.4 dari Apache Lounge, dipasang sebagai layanan Windows "Rapor SMA" yang menyala sendiri |
+| Server web | Apache 2.4 dari Apache Lounge, dipasang sebagai layanan Windows "RAPORA" yang menyala sendiri |
 | PHP | 8.4 thread safe, sebagai modul Apache |
 | Database | SQLite, satu berkas di `data\rapor.sqlite` |
 | Cadangan | Task Scheduler setiap hari pukul 13.00 dan setiap komputer dinyalakan |
@@ -30,7 +30,7 @@ $env:RAPOR_VERSI = '0.7.0'; & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" pak
 |---|---|
 | `rapor.iss` | Naskah Inno Setup |
 | `siapkan.php` | Menulis `php.ini` dan `httpd.conf` sesuai folder pemasangan, lalu memilih port 80 atau 8080 |
-| `ikon.ico` | Ikon pintasan dan pemasang Rapor SMA |
+| `ikon.ico` | Ikon pintasan dan pemasang RAPORA |
 | `layanan.cmd` | Memasang dan melepas layanan, aturan firewall, dan jadwal cadangan |
 | `unduh.ps1`, `susun.ps1` | Menyiapkan isi pemasang |
 | `uji.ps1` | Uji di GitHub Actions |

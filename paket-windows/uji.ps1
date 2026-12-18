@@ -26,13 +26,13 @@ Pasang
 $port = (Get-Content "$akar\data\port.txt").Trim()
 Cek "layanan berjalan" (Menyala)
 Cek "layanan menyala otomatis" ((Get-Service RaporSMA).StartType -eq 'Automatic')
-Cek "aturan firewall" ($null -ne (Get-NetFirewallRule -DisplayName 'Rapor SMA' -ErrorAction SilentlyContinue))
-Cek "jadwal cadangan" ($null -ne (Get-ScheduledTask -TaskPath '\Rapor SMA\' -ErrorAction SilentlyContinue))
-Cek "pintasan desktop" (Test-Path "$env:PUBLIC\Desktop\Rapor SMA.lnk")
+Cek "aturan firewall" ($null -ne (Get-NetFirewallRule -DisplayName 'RAPORA' -ErrorAction SilentlyContinue))
+Cek "jadwal cadangan" ($null -ne (Get-ScheduledTask -TaskPath '\RAPORA\' -ErrorAction SilentlyContinue))
+Cek "pintasan desktop" (Test-Path "$env:PUBLIC\Desktop\RAPORA.lnk")
 
 $s = New-Object Microsoft.PowerShell.Commands.WebRequestSession
 $h = Buka '/pasang' $s
-Cek "halaman pemasangan tanpa kode dan tanpa isian database" ($h.Content -match 'Pasang aplikasi rapor' -and $h.Content -notmatch 'Kode pemasangan' -and $h.Content -notmatch 'Nama database')
+Cek "halaman pemasangan tanpa kode dan tanpa isian database" ($h.Content -match 'Pasang RAPORA' -and $h.Content -notmatch 'Kode pemasangan' -and $h.Content -notmatch 'Nama database')
 $h = Buka '/pasang' $s @{ _token = (Token $h); sekolah = 'SMA Uji Windows'; kurikulum = 'merdeka'; nama = 'Admin Uji'; nama_pengguna = 'admin'; sandi = 'sandi-uji-panjang'; sandi_confirmation = 'sandi-uji-panjang' }
 Cek "pemasangan lewat halaman web selesai" ($h.Content -match 'Pemasangan berhasil')
 $h = Buka '/masuk' $s @{ _token = (Token $h); nama_pengguna = 'admin'; sandi = 'sandi-uji-panjang' }
@@ -45,7 +45,7 @@ Cek "isi cetakan terbaca" ($h.Content -match '"rapor"')
 $h = Buka '/cetak.js' $s
 Cek "berkas statis dilayani Apache" ($h.StatusCode -eq 200 -and $h.Headers['Content-Type'] -match 'javascript')
 
-Start-ScheduledTask -TaskPath '\Rapor SMA\' -TaskName 'Cadangan harian'
+Start-ScheduledTask -TaskPath '\RAPORA\' -TaskName 'Cadangan harian'
 $batas = (Get-Date).AddSeconds(90)
 while ((Get-Date) -lt $batas -and -not (Get-ChildItem "$akar\data\storage\app\cadangan\*.jsonl.gz" -ErrorAction SilentlyContinue)) { Start-Sleep 3 }
 Cek "cadangan harian dibuat" ((Get-ChildItem "$akar\data\storage\app\cadangan\*.jsonl.gz").Count -ge 1)

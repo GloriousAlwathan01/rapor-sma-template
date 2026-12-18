@@ -1,11 +1,11 @@
 @extends('tata')
-@section('judul', 'Pasang aplikasi rapor')
+@section('judul', 'Pemasangan')
 @php($f = function (string $n, string $l, string $ket = '', string $tipe = 'text', string $isi = '', string $lain = '') use ($errors) {
     $s = $errors->first($n); $rahasia = $tipe === 'password' || $n === 'kode';
     return new \Illuminate\Support\HtmlString('<label>'.e($l).'<input name="'.$n.'" type="'.$tipe.'" value="'.e($rahasia ? '' : old($n, $isi)).'" '.$lain.($s ? ' aria-invalid="true"' : '').'>'.($ket ? '<small>'.e($ket).'</small>' : '').($s ? '<span class="salah" role="alert">'.e($s).'</span>' : '').'</label>');
 })
 @section('isi')
-<h1>Pasang aplikasi rapor</h1>
+<h1>Pasang RAPORA</h1>
 <p class="sub">{{ $windows ? 'Isi nama sekolah dan akun admin. Database sudah disiapkan oleh pemasang.' : 'Siapkan satu database MySQL atau MariaDB yang masih kosong dari panel hosting. Pemasangan selesai dalam satu halaman ini.' }}</p>
 @if($errors->any())<p class="galat" role="alert">Ada isian yang perlu diperbaiki. Kata sandi dan kode perlu diketik lagi.</p>@endif
 <section class="kartu"><h2>Syarat server</h2><ul>@foreach($syarat as $s)<li class="{{ $s['lolos'] ? 'ya' : 'tidak' }}">{{ $s['nama'] }}@unless($s['lolos'])<small>{{ $s['saran'] }}</small>@endunless</li>@endforeach</ul></section>

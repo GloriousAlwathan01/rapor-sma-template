@@ -66,7 +66,7 @@ jobs:
           $f = (Get-ChildItem build\keluaran\*.exe)[0].FullName
           # rilis dibuat dari halaman GitHub atau dari tag; pemasangnya ditempel ke rilis itu
           gh release view $tag *> $null
-          if ($LASTEXITCODE -ne 0) { gh release create $tag --title "Rapor SMA $v" --notes-file paket-windows\CATATAN-RILIS.md }
+          if ($LASTEXITCODE -ne 0) { gh release create $tag --title "RAPORA $v" --notes-file paket-windows\CATATAN-RILIS.md }
           elseif (-not (gh release view $tag --json body --jq .body)) { gh release edit $tag --notes-file paket-windows\CATATAN-RILIS.md }
           gh release upload $tag $f --clobber
       - uses: actions/upload-artifact@v4

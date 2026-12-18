@@ -57,7 +57,7 @@ final class Cadangan
         $k = $gz ? json_decode((string) gzgets($gz, 1 << 20), true) : null;
         $gz && gzclose($gz);
         if (($k['jenis'] ?? '') !== self::JENIS) {
-            throw new InvalidArgumentException('Berkas ini bukan cadangan aplikasi rapor versi server.');
+            throw new InvalidArgumentException('Berkas ini bukan cadangan RAPORA versi server.');
         }
 
         return $k;
