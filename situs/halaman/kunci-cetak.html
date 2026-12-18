@@ -1,0 +1,49 @@
+<!-- judul: Mengunci dan mencetak | ringkas: Cara wali kelas mengajukan rapor, admin mengunci atau mengembalikannya, dan mencetak rapor, sampul, identitas murid, serta leger ke PDF atau Excel di RAPORA. -->
+<h1>Mengunci dan mencetak</h1>
+<p class="pengantar">Rapor melewati tiga status: <b>sedang diisi</b>, <b>menunggu dikunci</b>, lalu <b>dikunci</b>. Hanya rapor yang dikunci yang dicetak tanpa tanda DRAF.</p>
+
+<div class="tabel"><table>
+<thead><tr><th>Status</th><th>Siapa yang bisa mengubah isian</th><th>Langkah berikutnya</th></tr></thead>
+<tbody>
+<tr><td>Sedang diisi</td><td>Guru mapel dan wali kelas</td><td>Wali kelas menekan <b>Ajukan ke admin</b></td></tr>
+<tr><td>Menunggu dikunci</td><td>Tidak ada</td><td>Admin menekan <b>Kunci rapor</b>, atau <b>Kembalikan ke wali kelas</b> dengan alasan. Wali kelas juga bisa membatalkan pengajuannya</td></tr>
+<tr><td>Dikunci</td><td>Tidak ada</td><td>Cetak. Admin bisa <b>Buka kunci</b> dengan alasan bila ada yang salah</td></tr>
+</tbody></table></div>
+
+<h2>Mengajukan</h2>
+<p>Wali kelas membuka kelasnya, memeriksa bahwa semua mapel sudah dikirim dan semua rapor murid lengkap, lalu menekan <b>Ajukan ke admin</b>. Sejak itu isian kelas itu tidak bisa diubah siapa pun, termasuk admin.</p>
+
+<h2>Mengunci atau mengembalikan</h2>
+<p>Kelas yang menunggu dikunci muncul di kartu <b>Rapor menunggu dikunci</b> di Dashboard admin. Buka kelasnya, periksa leger dan hasil cetak drafnya, lalu:</p>
+<ul>
+<li><b>Kunci rapor</b> bila sudah benar.</li>
+<li><b>Kembalikan ke wali kelas</b> bila ada yang perlu diperbaiki. Tulis alasannya. Wali kelas melihat alasan itu di halaman kelasnya.</li>
+</ul>
+<figure><img src="gambar/kelas-diajukan.webp" alt="Halaman kelas berstatus menunggu dikunci dengan tombol Kunci rapor dan pilihan Kembalikan ke wali kelas" width="1280" height="800" loading="lazy"></figure>
+
+<h3>Yang terjadi saat dikunci</h3>
+<p>Isi rapor, pelengkap, dan leger kelas itu disalin. Rapor yang dikunci selalu dicetak dari salinan itu, jadi perubahan data sekolah, data murid, atau aturan nilai sesudahnya tidak ikut tercetak. Rapor yang dicetak ulang tahun depan tetap sama persis.</p>
+
+<h3>Membuka kunci</h3>
+<p>Bila ternyata ada yang salah, admin memilih <b>Buka kunci</b> dan menulis alasannya. Alasan itu tercatat di Catatan perubahan dan ditampilkan ke wali kelas. Rapor kembali berstatus sedang diisi, lalu diajukan dan dikunci lagi seperti biasa.</p>
+<figure><img src="gambar/kelas-dikunci.webp" alt="Halaman kelas berstatus dikunci dengan pilihan Buka kunci" width="1280" height="800" loading="lazy"></figure>
+
+<h2>Mencetak</h2>
+<p>Di halaman kelas, pilih <b>Cetak rapor</b>. Berkasnya dibuat langsung di browser, jadi tetap cepat walau komputer sekolahnya sederhana.</p>
+<div class="tabel"><table>
+<thead><tr><th>Dokumen</th><th>Format</th><th>Untuk</th></tr></thead>
+<tbody>
+<tr><td>Rapor semester</td><td>PDF atau Excel, kertas A4 atau F4</td><td>Satu kelas, satu murid, atau template kosong untuk ditulis tangan</td></tr>
+<tr><td>Pelengkap rapor: sampul, identitas sekolah, dan identitas murid</td><td>PDF</td><td>Satu kelas, satu murid, atau template kosong</td></tr>
+<tr><td>Leger nilai</td><td>PDF atau Excel</td><td>Satu kelas</td></tr>
+</tbody></table></div>
+<figure><img src="gambar/cetak.webp" alt="Halaman Cetak rapor dengan pilihan dokumen, murid, format, dan ukuran kertas" width="1280" height="800" loading="lazy"><figcaption>Rapor yang belum dikunci diberi tanda DRAF, dan halaman ini menyebut murid yang rapornya belum lengkap.</figcaption></figure>
+<div class="dua">
+<figure><img src="gambar/rapor-hal.webp" alt="Contoh halaman pertama rapor semester" width="910" height="1287" loading="lazy"><figcaption>Rapor semester, halaman pertama.</figcaption></figure>
+<figure><img src="gambar/sampul.webp" alt="Contoh sampul rapor" width="910" height="1287" loading="lazy"><figcaption>Sampul. Semua nama adalah data contoh.</figcaption></figure>
+</div>
+<div class="kotak info"><b>Mencetak di printer:</b> buka PDF-nya, lalu cetak dengan ukuran sebenarnya (Actual size atau 100%), bukan Fit to page, supaya batas tepinya sesuai.</div>
+
+<h2>Leger nilai</h2>
+<p>Menu <b>Leger nilai</b> di halaman kelas menampilkan nilai akhir semua mapel dan ketidakhadiran setiap murid dalam satu tabel. Nilai di bawah KKTP atau KKM berwarna merah. Leger bisa diunduh sebagai PDF atau Excel.</p>
+<figure><img src="gambar/leger.webp" alt="Leger nilai kelas X-1 dengan nilai di bawah batas berwarna merah" width="1280" height="800" loading="lazy"></figure>

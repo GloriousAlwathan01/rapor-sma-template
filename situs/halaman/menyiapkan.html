@@ -1,0 +1,73 @@
+<!-- judul: Menyiapkan tahun ajaran | ringkas: Panduan admin RAPORA: mengisi data sekolah, aturan nilai, mengimpor murid dan guru dari Excel, mengatur kelas, mapel, pengajar, tampilan, dan kenaikan kelas. -->
+<h1>Menyiapkan tahun ajaran</h1>
+<p class="pengantar">Halaman ini untuk admin, biasanya operator sekolah. Urutannya sama dengan urutan mengerjakannya di awal tahun ajaran. Semua menu di bawah ada di menu samping setelah masuk sebagai admin.</p>
+
+<figure><img src="gambar/dashboard-admin.webp" alt="Dashboard admin dengan kartu rapor menunggu dikunci dan daftar semua kelas" width="1280" height="800" loading="lazy"><figcaption>Dashboard admin menampilkan semua kelas, nilai yang sudah terisi, dan status rapornya.</figcaption></figure>
+
+<h2>1. Data sekolah</h2>
+<p>Isi menu <b>Data sekolah</b> lebih dulu, karena isinya tercetak di rapor, sampul, dan leger.</p>
+<div class="tabel"><table>
+<thead><tr><th>Bagian</th><th>Isi</th></tr></thead>
+<tbody>
+<tr><td>Identitas</td><td>Logo, nama sekolah, NPSN, alamat lengkap, kontak, nama kementerian di sampul, dan kurikulum untuk kelas baru</td></tr>
+<tr><td>Kepala sekolah</td><td>Nama dan NIP beserta masa jabatannya. Rapor semester lama tetap memakai nama kepala sekolah saat itu</td></tr>
+<tr><td>Aturan nilai</td><td>Batas predikat, cara mengisi Kurtilas, bobot, kehadiran, dan daftar ekstrakurikuler</td></tr>
+<tr><td>Ujian sekolah</td><td>Ujian di luar PTS dan PAS, misalnya hafalan atau praktik ibadah</td></tr>
+</tbody></table></div>
+<figure><img src="gambar/data-sekolah.webp" alt="Halaman Data sekolah bagian Identitas" width="1280" height="800" loading="lazy"></figure>
+
+<h3>Aturan nilai</h3>
+<ul>
+<li><b>Batas Kurikulum Merdeka:</b> nilai mulai Sangat baik, Baik, Tuntas (KKTP), dan batas Bimbingan intensif. Batas ini menentukan kalimat deskripsi otomatis.</li>
+<li><b>Batas Kurtilas:</b> nilai mulai predikat A, B+, B, dan KKM. Guru bisa mengisi rincian (harian, PTS, PAS) atau nilai akhir saja.</li>
+<li><b>Yang memengaruhi nilai akhir:</b> centang jenis nilai yang dihitung, lalu isi bobotnya. Bobot berupa perbandingan, jadi tidak harus berjumlah 100. Jenis yang tidak dicentang tetap dicatat, hanya tidak ikut dihitung.</li>
+<li><b>Kehadiran:</b> bila dihitung, nilainya 100 dikurangi potongan per hari sakit, izin, dan alpa.</li>
+<li><b>Wali kelas boleh mengisi nilai mapel di kelasnya:</b> matikan bila nilai hanya boleh diisi guru mapel.</li>
+</ul>
+<p>Nilai rapor yang belum dikunci langsung dihitung ulang setiap aturan disimpan. Rapor yang sudah dikunci tidak berubah.</p>
+
+<h3>Ujian sekolah</h3>
+<p>Setiap ujian punya nama, cakupan (per mapel, atau satu nilai untuk semua mapel), pengisi (wali kelas atau guru mapel), dan pilihan dihitung atau tidak. Ujian sekolah tidak dicetak di rapor. Bila dicentang <b>Dihitung</b>, nilainya ikut memengaruhi nilai akhir sesuai bobotnya. Bila tidak, nilainya hanya dicatat.</p>
+
+<h2>2. Murid</h2>
+<p>Cara tercepat: menu <b>Murid</b>, lalu <b>Impor dari Excel</b>. Satu file untuk seluruh sekolah, dan kelasnya dibuat otomatis.</p>
+<ol class="urut">
+<li>Pilih tahun ajaran, lalu pilih file Excel. Daftar murid dari Dapodik bisa langsung dipakai. Kolomnya dikenali dari judulnya, misalnya Nama, NISN, dan Kelas. Bila belum punya file, unduh <b>format kosong</b>.</li>
+<li>Tekan <b>Periksa file</b>. RAPORA menampilkan murid baru, murid yang diperbarui, isian yang perlu dilengkapi nanti, dan baris yang ditolak beserta alasannya.</li>
+<li>Bila sudah benar, simpan. Tidak ada yang tersimpan sebelum hasil pemeriksaan disetujui.</li>
+</ol>
+<p>Murid dikenali dari NISN, jadi file yang sama bisa diperbaiki lalu diimpor lagi tanpa membuat murid ganda. Murid juga bisa ditambah satu per satu lewat <b>Tambah murid</b>, dan foto satu kelas bisa diunggah sekaligus.</p>
+<figure><img src="gambar/impor-murid.webp" alt="Halaman Impor murid dari Excel" width="1280" height="800" loading="lazy"></figure>
+
+<h2>3. Guru dan akun</h2>
+<p>Di menu <b>Guru dan akun</b>, impor daftar guru dari Excel, termasuk wali kelasnya, atau tambah satu per satu lewat <b>Tambah akun</b>.</p>
+<ul>
+<li>Setiap akun baru mendapat kata sandi acak yang <b>hanya tampil sekali</b>. Salin dan bagikan langsung ke gurunya. Guru wajib menggantinya saat pertama masuk.</li>
+<li>Hak <b>Admin</b> dan <b>Kepala sekolah</b> dicentang di sini. Wali kelas dan guru mapel tidak perlu dicentang, karena mengikuti penugasan di kelas.</li>
+<li>Guru lupa kata sandi: buka akunnya, lalu <b>Atur ulang sandi</b>.</li>
+<li>Guru yang keluar: nonaktifkan akunnya. Nilai yang pernah diisinya tetap ada.</li>
+</ul>
+<figure><img src="gambar/akun.webp" alt="Daftar guru dan akun dengan tombol Atur ulang sandi" width="1280" height="800" loading="lazy"></figure>
+
+<h2>4. Kelas dan mapel</h2>
+<p>Menu <b>Kelas dan mapel</b> berisi semua kelas di tahun ajaran terpilih. Kelas yang dibuat dari impor murid sudah berisi mapel sesuai kurikulumnya.</p>
+<ol class="urut">
+<li>Buka satu kelas, lalu pilih <b>pengajar</b> setiap mapel. Mapel bisa ditambah atau dihapus di sini.</li>
+<li>Tekan <b>Salin pengajar ke kelas setingkat</b> bila pengajarnya sama untuk kelas paralel.</li>
+<li>Atur <b>wali kelas</b>, kurikulum, dan <b>tanggal rapor</b> setiap semester lewat <b>Ubah kelas</b>. Satu sekolah bisa memakai Kurikulum Merdeka di satu tingkat dan Kurtilas di tingkat lain.</li>
+<li>Untuk kelas XI dan XII Kurikulum Merdeka, atur <b>mapel pilihan</b> setiap murid. Halaman murid yang belum punya mapel pilihan menampilkan tautan ke pengaturannya.</li>
+</ol>
+<figure><img src="gambar/susun-kelas.webp" alt="Halaman mapel kelas X-1 berisi kelompok mapel dan pengajarnya" width="1280" height="800" loading="lazy"></figure>
+<p><b>Rapor lama Kurtilas:</b> bila sekolah punya rapor semester lalu dalam Excel, pilih <b>Impor Excel rapor lama</b>. Satu file berisi satu kelas dan satu semester. Hasil bacanya ditampilkan dulu sebelum disimpan.</p>
+
+<h2>5. Tampilan</h2>
+<p>Menu <b>Tampilan</b> mengatur warna admin, wali kelas, guru mapel, dan halaman masuk, serta foto sekolah, judul, dan kalimat di halaman masuk. Warna bisa diambil dari logo. Warna turunannya dihitung otomatis supaya tetap terbaca, juga dalam mode gelap.</p>
+<figure><img src="gambar/tampilan.webp" alt="Halaman Tampilan dengan pilihan warna untuk setiap peran" width="1280" height="800" loading="lazy"></figure>
+
+<h2>6. Kenaikan kelas</h2>
+<p>Di akhir tahun ajaran, menu <b>Kenaikan kelas</b> mendaftarkan murid ke kelas di tahun ajaran berikutnya. Pilih <b>Proses</b> di setiap kelas, isi nama kelas tujuan, lalu pilih keputusan setiap murid: naik, tinggal, atau pindah dan keluar. Untuk kelas XII pilihannya lulus atau tinggal di kelas XII. Sebaiknya proses setelah rapor semester 2 dikunci dan hasil rapat kenaikan final.</p>
+<p>Kelas, nilai, dan rapor tahun lama tidak berubah. Murid yang pindah kelas di semester 2 tetap tercatat di kelas lamanya untuk semester 1.</p>
+<figure><img src="gambar/kenaikan.webp" alt="Halaman Kenaikan kelas dengan daftar kelas dan jumlah murid yang sudah didaftarkan" width="1280" height="800" loading="lazy"></figure>
+
+<h2>Catatan perubahan</h2>
+<p>Menu <b>Catatan perubahan</b> mencatat siapa mengubah apa dan kapan, beserta isi sebelum dan sesudahnya. Alasan membuka kunci rapor juga tercatat di sini.</p>
