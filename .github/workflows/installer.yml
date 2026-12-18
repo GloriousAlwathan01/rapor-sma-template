@@ -6,6 +6,8 @@ on:
   push:
     branches: [main]
     tags: ['v*']
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -59,9 +61,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $v = (Select-String -Path aplikasi\config\rapor.php -Pattern "'versi' => '([^']+)'").Matches[0].Groups[1].Value
-          if ("v$v" -ne $env:GITHUB_REF_NAME) { Write-Error "Tag $env:GITHUB_REF_NAME tidak sama dengan versi aplikasi $v"; exit 1 }
+          $tag = $env:GITHUB_REF_NAME
+          if ("v$v" -ne $tag) { Write-Error "Tag $tag tidak sama dengan versi aplikasi $v"; exit 1 }
           $f = (Get-ChildItem build\keluaran\*.exe)[0].FullName
-          gh release create $env:GITHUB_REF_NAME $f --title "Rapor SMA $v" --notes-file paket-windows\CATATAN-RILIS.md
+          # rilis dibuat dari halaman GitHub atau dari tag; pemasangnya ditempel ke rilis itu
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -ne 0) { gh release create $tag --title "Rapor SMA $v" --notes-file paket-windows\CATATAN-RILIS.md }
+          elseif (-not (gh release view $tag --json body --jq .body)) { gh release edit $tag --notes-file paket-windows\CATATAN-RILIS.md }
+          gh release upload $tag $f --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: pemasang-windows
